@@ -23,7 +23,7 @@ namespace DofusWindowManager.UI
             MainWindow.ApplyTheme(this);
             this.config = config;
             Bindings = config.Shortcuts.Select(s => s.Copy()).ToList();
-            Owner = owner; Title = "Paramètres · Dofus Window Manager"; Width = 650; Height = 690; MinWidth = 570; MinHeight = 450;
+            Owner = owner; Title = "Paramètres · Dofus Window Manager"; Width = 740; Height = 690; MinWidth = 570; MinHeight = 450;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
             var root = new DockPanel { Margin = new Thickness(22) };
             var footer = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0) };
@@ -43,7 +43,7 @@ namespace DofusWindowManager.UI
             tray = new CheckBox { Content = "Réduire dans la barre système", IsChecked = config.MinimizeToTray };
             body.Children.Add(startup); body.Children.Add(minimized); body.Children.Add(tray);
             body.Children.Add(new TextBlock { Text = "Raccourcis globaux", FontSize = 20, Margin = new Thickness(0, 24, 0, 6) });
-            body.Children.Add(new TextBlock { Text = "Clique une combinaison pour la modifier. Les raccourcis sont suspendus pendant cette fenêtre. Les conflits Windows seront signalés à l’activation.", TextWrapping = TextWrapping.Wrap, Foreground = (Brush)Application.Current.FindResource("Muted"), Margin = new Thickness(0, 0, 0, 14) });
+            body.Children.Add(new TextBlock { Text = "Une ligne par action. Chaque combinaison se modifie ou s’efface séparément en cliquant dessus. Les raccourcis sont suspendus pendant cette fenêtre.", TextWrapping = TextWrapping.Wrap, Foreground = (Brush)Application.Current.FindResource("Muted"), Margin = new Thickness(0, 0, 0, 14) });
             bindingPanel = new StackPanel(); body.Children.Add(bindingPanel); RenderBindings();
             var add = new Button { Content = "+ Raccourci pour un rang supplémentaire", HorizontalAlignment = HorizontalAlignment.Left };
             add.Click += delegate
@@ -62,19 +62,27 @@ namespace DofusWindowManager.UI
             bindingPanel.Children.Clear();
             foreach (var account in config.Accounts)
                 if (!Bindings.Any(s => s.Action == "account:" + account.Id)) Bindings.Add(new Shortcut { Action = "account:" + account.Id });
-            for (int i = 0; i < Bindings.Count; i++)
+            foreach (var group in Bindings.GroupBy(s => s.Action))
             {
-                int index = i;
-                var grid = new Grid { Margin = new Thickness(0, 2, 0, 2) };
-                grid.ColumnDefinitions.Add(new ColumnDefinition()); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(230) });
-                grid.Children.Add(new TextBlock { Text = ShortcutLabel.ActionName(Bindings[i].Action, config), VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap });
-                var button = new Button { Content = ShortcutLabel.Format(Bindings[i]) }; Grid.SetColumn(button, 1);
-                button.Click += delegate
+                var grid = new Grid { Margin = new Thickness(0, 2, 0, 2), Tag = group.Key };
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(240) });
+                grid.ColumnDefinitions.Add(new ColumnDefinition());
+                grid.Children.Add(new TextBlock { Text = ShortcutLabel.ActionName(group.Key, config), VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 10, 0) });
+                var combinations = new WrapPanel { Orientation = Orientation.Horizontal };
+                Grid.SetColumn(combinations, 1);
+                foreach (var shortcut in group)
                 {
-                    var dialog = new ShortcutDialog(this, Bindings[index].Action);
-                    if (dialog.ShowDialog() == true) { Bindings[index] = dialog.Result; RenderBindings(); }
-                };
-                grid.Children.Add(button); bindingPanel.Children.Add(grid);
+                    int index = Bindings.IndexOf(shortcut);
+                    var button = new Button { Content = ShortcutLabel.Format(shortcut), Tag = index, ToolTip = "Modifier ou effacer cette combinaison" };
+                    System.Windows.Automation.AutomationProperties.SetName(button, ShortcutLabel.ActionName(group.Key, config) + " : " + ShortcutLabel.Format(shortcut));
+                    button.Click += delegate
+                    {
+                        var dialog = new ShortcutDialog(this, Bindings[index].Action);
+                        if (dialog.ShowDialog() == true) { Bindings[index] = dialog.Result; RenderBindings(); }
+                    };
+                    combinations.Children.Add(button);
+                }
+                grid.Children.Add(combinations); bindingPanel.Children.Add(grid);
             }
         }
     }

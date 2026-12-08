@@ -5,6 +5,6 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyCompany("Personnel")]
 [assembly: AssemblyProduct("Dofus Window Manager")]
 [assembly: AssemblyCopyright("2026")]
-[assembly: AssemblyVersion("0.1.1.0")]
-[assembly: AssemblyFileVersion("0.1.1.0")]
+[assembly: AssemblyVersion("0.1.2.0")]
+[assembly: AssemblyFileVersion("0.1.2.0")]
 [assembly: ComVisible(false)]

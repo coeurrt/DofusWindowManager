@@ -46,6 +46,6 @@
   <StackPanel Grid.Row="5" Margin="2,16,2,0">
     <TextBlock x:Name="ShortcutStatusLabel" Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,5"/>
     <TextBlock x:Name="MessageLabel" Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" MaxHeight="64"/>
-    <Grid Margin="0,12,0,0"><TextBlock Text="v0.1.1 · Gestion des fenêtres uniquement" FontSize="10" Foreground="{StaticResource Muted}"/><Button x:Name="QuitButton" Content="Quitter" HorizontalAlignment="Right" Padding="8,3" Margin="0" FontSize="10"/></Grid>
+    <Grid Margin="0,12,0,0"><TextBlock Text="v0.1.2 · Gestion des fenêtres uniquement" FontSize="10" Foreground="{StaticResource Muted}"/><Button x:Name="QuitButton" Content="Quitter" HorizontalAlignment="Right" Padding="8,3" Margin="0" FontSize="10"/></Grid>
   </StackPanel>
 </Grid>

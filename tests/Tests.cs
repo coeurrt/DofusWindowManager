@@ -154,6 +154,22 @@ internal static class Tests
             Check(heading.Foreground != null, "text has inherited theme");
             var settings = new SettingsWindow(null, ui.Controller.Config);
             Check(((SolidColorBrush)settings.Background).Color == Color.FromRgb(16, 21, 30), "settings dark background");
+            var panel = (StackPanel)typeof(SettingsWindow).GetField("bindingPanel", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(settings);
+            Check(panel.Children.Count == settings.Bindings.Select(s => s.Action).Distinct().Count() &&
+                panel.Children.OfType<Grid>().Count(row => (string)row.Tag == "next") == 1 &&
+                panel.Children.OfType<Grid>().Count(row => (string)row.Tag == "main") == 1, "one settings row per action");
+            var nextRow = panel.Children.OfType<Grid>().Single(row => (string)row.Tag == "next");
+            var nextButtons = nextRow.Children.OfType<WrapPanel>().Single().Children.OfType<Button>().ToList();
+            Check(nextButtons.Count == 2 && nextButtons.Select(b => settings.Bindings[(int)b.Tag]).Any(s => s.Mouse == 2) &&
+                nextButtons.Select(b => settings.Bindings[(int)b.Tag]).Any(s => s.Key == 27), "grouped action retains keyboard and mouse alternatives");
+            int firstIndex = (int)nextButtons[0].Tag, secondIndex = (int)nextButtons[1].Tag;
+            string otherSignature = settings.Bindings[secondIndex].Signature;
+            settings.Bindings[firstIndex] = new Shortcut { Action = "next" };
+            typeof(SettingsWindow).GetMethod("RenderBindings", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(settings, null);
+            nextRow = panel.Children.OfType<Grid>().Single(row => (string)row.Tag == "next");
+            Check(firstIndex != secondIndex && settings.Bindings[secondIndex].Signature == otherSignature &&
+                nextRow.Children.OfType<WrapPanel>().Single().Children.Count == 2 &&
+                !ui.Controller.Config.Shortcuts[firstIndex].IsEmpty, "clearing one grouped combination preserves the other and original configuration");
             var shortcut = new ShortcutDialog(null, "next");
             Check(((SolidColorBrush)shortcut.Background).Color == Color.FromRgb(16, 21, 30), "shortcut dialog dark background");
             ui.Controller.Dispose();

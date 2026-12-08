@@ -1,4 +1,4 @@
-# Dofus Window Manager — v0.1.1
+# Dofus Window Manager — v0.1.2
 
 Application Windows personnelle en C# / WPF, sans AutoHotkey ni bibliothèque tierce. Elle détecte les fenêtres Dofus, mémorise l’ordre des personnages et permet uniquement de changer la fenêtre Windows active.
 
@@ -32,6 +32,8 @@ Source Microsoft : [versions de .NET Framework incluses dans Windows](https://le
 Sur AZERTY français, les touches de la rangée supérieure correspondent à **& é " '**. Les raccourcis sont stockés sous forme de codes de touches Windows ; après un changement de disposition clavier, les recapturer si nécessaire. Le caractère ² est résolu à partir de la disposition clavier au premier lancement.
 
 Tous les raccourcis se modifient en cliquant leur combinaison. Échap seul annule la capture ; le bouton **Effacer** retire la combinaison. F12 est réservé à Windows et n’est pas proposé. Un bouton permet d’ajouter autant de raccourcis de rang que nécessaire. Le nombre de personnages n’est pas limité à quatre.
+
+Depuis la v0.1.2, chaque action apparaît une seule fois dans les paramètres, avec ses combinaisons côte à côte : **Personnage suivant → Alt + Échap | Souris 2**, **Revenir au principal → Alt + ² | Souris 1**. Chaque bouton reste modifiable ou effaçable séparément. Les raccourcis déjà enregistrés sont conservés.
 
 Les doublons internes sont refusés. Les combinaisons déjà occupées ou refusées par Windows sont signalées dans la fenêtre principale ; les autres raccourcis restent utilisables. Les raccourcis sont suspendus pendant leur modification. Les deux boutons latéraux sont interceptés seulement lorsqu’une combinaison correspond ; aucune entrée n’est renvoyée au jeu. Les conflits de pilotes souris ou d’autres hooks ne peuvent pas tous être détectés automatiquement.
 

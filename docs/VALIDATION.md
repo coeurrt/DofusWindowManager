@@ -1,5 +1,11 @@
 # Validation de la livraison
 
+## Mise à jour 0.1.2
+
+Le fonctionnement des boutons souris de la v0.1.1 a été confirmé par l’utilisateur dans Dofus. La v0.1.2 conserve cette activation et modifie uniquement l’affichage des raccourcis : une ligne par action, combinaisons modifiables séparément.
+
+Le panneau WPF est vérifié automatiquement : une ligne unique pour suivant et principal, présence des deux combinaisons, conservation des entrées et de leurs index indépendants après regroupement, absence de mutation de la configuration d’origine. Une inspection visuelle du nouvel agencement n’a pas été effectuée automatiquement sur le bureau.
+
 ## Mise à jour 0.1.1
 
 Le clavier fonctionne avec Dofus au premier plan d’après le retour utilisateur. Les boutons souris ne basculent les fenêtres que lorsque le gestionnaire est actif dans la version 0.1.0.

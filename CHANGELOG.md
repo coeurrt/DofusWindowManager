@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2 — 30 novembre 2026
+
+- Regroupement des raccourcis dans les paramètres : une ligne par action et les différentes combinaisons côte à côte.
+- Modification et effacement indépendants de chaque combinaison ; conservation de la configuration et de la détection des conflits.
+- Fenêtre de paramètres élargie, avec retour à la ligne des combinaisons si la largeur disponible est insuffisante.
+- Conservation du correctif souris de la v0.1.1, validé dans Dofus par l’utilisateur.
+
 ## 0.1.1 — 30 novembre 2026
 
 - Correction ciblée de l’activation depuis les boutons latéraux lorsque le gestionnaire est en arrière-plan : nouvelle tentative Win32 avec association temporaire des files d’entrée après un refus direct.
