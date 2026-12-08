@@ -14,6 +14,7 @@ namespace DofusWindowManager.Services
         private readonly Win32.EventProc callback;
         private readonly List<IntPtr> hooks = new List<IntPtr>();
         private bool disposed;
+        private readonly ForegroundActivator activator = new ForegroundActivator(new WindowsForegroundApi());
         public event Action<List<WindowInfo>> Changed;
         public bool EventsAvailable { get; private set; }
         public WindowService(Dispatcher dispatcher)
@@ -62,7 +63,8 @@ namespace DofusWindowManager.Services
             }, IntPtr.Zero);
             var handler = Changed; if (handler != null) handler(list.OrderBy(w => w.ProcessId).ThenBy(w => w.Handle.ToInt64()).ToList());
         }
-        public bool Activate(WindowInfo info)
+        public bool Activate(WindowInfo info) { return Activate(info, false); }
+        public bool Activate(WindowInfo info, bool fromMouse)
         {
             if (info == null || !Win32.IsWindow(info.Handle)) return false;
             uint pid; Win32.GetWindowThreadProcessId(info.Handle, out pid);
@@ -70,7 +72,7 @@ namespace DofusWindowManager.Services
             if (pid != info.ProcessId || Win32.Class(info.Handle) != info.WindowClass ||
                 !String.Equals(TitleParser.Character(Win32.Title(info.Handle)), info.Name, StringComparison.Ordinal)) return false;
             if (Win32.IsIconic(info.Handle)) Win32.ShowWindowAsync(info.Handle, 9);
-            return Win32.SetForegroundWindow(info.Handle) || Win32.GetForegroundWindow() == info.Handle;
+            return activator.Activate(info.Handle, fromMouse);
         }
         public void Dispose()
         {

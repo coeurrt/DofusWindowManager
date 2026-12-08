@@ -26,6 +26,13 @@ internal static class Tests
     [DllImport("user32.dll")] private static extern bool UnregisterHotKey(IntPtr h, int id);
     [DllImport("user32.dll")] private static extern IntPtr SendMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern bool SetWindowText(IntPtr h, string title);
+    [StructLayout(LayoutKind.Sequential)] private struct MousePacket { public int X, Y; public uint Data, Flags, Time; public UIntPtr Extra; }
+    private static void FlushDispatcher()
+    {
+        var frame = new DispatcherFrame();
+        Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background, new Action(delegate { frame.Continue = false; }));
+        Dispatcher.PushFrame(frame);
+    }
     [STAThread]
     private static int Main(string[] args)
     {
@@ -44,6 +51,30 @@ internal static class Tests
             Check(TitleParser.Identity("  PERSO   TEST ") == "perso test", "identity normalization");
             Check(TitleParser.Character("Nom – Feca – 3.8.0 – Release") == "Nom", "unicode title separators");
             Check(TitleParser.Character("Perso - Zobal - 3.8.0.1 - Release") == TitleParser.Character("Perso - Feca - 3.7.0.1 - Release"), "identity survives version/class change");
+
+            var target = new IntPtr(2);
+            var focus = new FakeForegroundApi { DirectSucceeds = true };
+            Check(new ForegroundActivator(focus).Activate(target, false) && focus.AttachCount == 0, "keyboard direct focus unchanged");
+            focus = new FakeForegroundApi();
+            Check(new ForegroundActivator(focus).Activate(target, true) && focus.AttachCount == 1 && focus.DetachCount == 1 && !focus.Attached, "mouse focus retries with temporary association");
+            focus = new FakeForegroundApi();
+            Check(!new ForegroundActivator(focus).Activate(target, false) && focus.AttachCount == 0, "keyboard refusal does not attach threads");
+            focus = new FakeForegroundApi { AllowAttach = false };
+            Check(!new ForegroundActivator(focus).Activate(target, true) && focus.DetachCount == 0, "mouse attachment refusal remains clean");
+            focus = new FakeForegroundApi { Hung = true };
+            Check(!new ForegroundActivator(focus).Activate(target, true) && focus.AttachCount == 0, "mouse retry avoids hung windows");
+            focus = new FakeForegroundApi { SameThread = true };
+            Check(!new ForegroundActivator(focus).Activate(target, true) && focus.AttachCount == 0, "never attach a thread to itself");
+            focus = new FakeForegroundApi { PretendSuccess = true };
+            Check(!new ForegroundActivator(focus).Activate(target, true) && focus.DetachCount == 1, "focus success requires actual foreground target");
+            focus = new FakeForegroundApi { ThrowOnRaise = true };
+            bool thrown = false;
+            try { new ForegroundActivator(focus).Activate(target, true); }
+            catch (InvalidOperationException) { thrown = true; }
+            Check(thrown && focus.DetachCount == 1 && !focus.Attached, "mouse retry always detaches after exception");
+            focus = new FakeForegroundApi { Current = target };
+            Check(new ForegroundActivator(focus).Activate(target, true) && focus.SetCount == 0, "already foreground avoids all focus operations");
+            Check(!new ForegroundActivator(focus).Activate(IntPtr.Zero, true), "invalid focus target rejected");
 
             var all = new List<string> { "a", "b", "c" }; var online = new HashSet<string>(all);
             var cursor = new CycleCursor();
@@ -82,6 +113,10 @@ internal static class Tests
 
             using (var manager = new ManagerController(Dispatcher.CurrentDispatcher, Path.Combine(root, "controller")))
             {
+                manager.Execute("main", true);
+                Check(manager.LastShortcut.Contains("Souris") && manager.Message.Contains("principal"), "mouse shortcut receipt is visible even without main");
+                manager.Execute("main");
+                Check(manager.LastShortcut.Contains("Clavier"), "keyboard shortcut receipt distinguished");
                 var apply = typeof(ManagerController).GetMethod("Reconcile", BindingFlags.Instance | BindingFlags.NonPublic);
                 var windows = Enumerable.Range(1, 9).Select(i => new WindowInfo { Handle = new IntPtr(100 + i), ProcessId = (uint)i, Name = "Perso" + i, Title = "Perso" + i + " - Feca - 3.7.1 - Release" }).ToList();
                 apply.Invoke(manager, new object[] { windows });
@@ -149,6 +184,38 @@ internal static class Tests
             }
 
             var parameters = new HwndSourceParameters("DWM isolated hotkey test") { Width = 1, Height = 1, WindowStyle = 0 };
+            // Invoke our own callback directly. This generates no OS input and touches no game.
+            using (var mouseSource = new HwndSource(parameters))
+            using (var mouseService = new HotkeyService(mouseSource, Dispatcher.CurrentDispatcher))
+            {
+                int mouseActions = 0, keyboardActions = 0;
+                mouseService.MouseInvoked += delegate { mouseActions++; };
+                mouseService.Invoked += delegate { keyboardActions++; };
+                var native = typeof(HotkeyService).Assembly.GetType("DofusWindowManager.Native.Win32");
+                uint modifiers = (uint)native.GetMethod("Modifiers", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, null);
+                var bindingsField = typeof(HotkeyService).GetField("mouseBindings", BindingFlags.Instance | BindingFlags.NonPublic);
+                var callback = typeof(HotkeyService).GetMethod("OnMouse", BindingFlags.Instance | BindingFlags.NonPublic);
+                var bindings = new List<Shortcut> { new Shortcut { Action = "main", Mouse = 1, Modifiers = modifiers } };
+                bindingsField.SetValue(mouseService, bindings);
+                IntPtr packet = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(MousePacket)));
+                try
+                {
+                    Marshal.StructureToPtr(new MousePacket { Data = 1u << 16 }, packet, false);
+                    var consumed = (IntPtr)callback.Invoke(mouseService, new object[] { 0, new IntPtr(0x20B), packet });
+                    FlushDispatcher();
+                    Check(consumed == new IntPtr(1) && mouseActions == 1 && keyboardActions == 0, "mouse callback preserves mouse origin off UI input path");
+                    consumed = (IntPtr)callback.Invoke(mouseService, new object[] { 0, new IntPtr(0x20C), packet });
+                    Check(consumed == new IntPtr(1) && mouseActions == 1, "mouse release consumed without second action");
+                    callback.Invoke(mouseService, new object[] { 0, new IntPtr(0x20B), packet });
+                    mouseService.Apply(new Shortcut[0], false); FlushDispatcher();
+                    Check(mouseActions == 1, "pause discards already queued mouse actions");
+                    bindingsField.SetValue(mouseService, new List<Shortcut> { new Shortcut { Action = "main", Mouse = 1, Modifiers = modifiers } });
+                    Marshal.StructureToPtr(new MousePacket { Data = 1u << 16, Flags = 1 }, packet, false);
+                    callback.Invoke(mouseService, new object[] { 0, new IntPtr(0x20B), packet }); FlushDispatcher();
+                    Check(mouseActions == 1, "injected mouse events remain ignored");
+                }
+                finally { Marshal.FreeHGlobal(packet); }
+            }
             using (var first = new HwndSource(parameters))
             using (var second = new HwndSource(parameters))
             using (var service = new HotkeyService(second, Dispatcher.CurrentDispatcher))
@@ -184,4 +251,29 @@ internal static class Tests
         }
         catch (Exception ex) { Console.WriteLine(ex); return 1; }
     }
+}
+
+internal sealed class FakeForegroundApi : IForegroundApi
+{
+    public IntPtr Current = new IntPtr(1);
+    public bool DirectSucceeds, Hung, SameThread, PretendSuccess, ThrowOnRaise;
+    public bool AllowAttach = true, Attached;
+    public int AttachCount, DetachCount, SetCount;
+    public IntPtr Foreground() { return Current; }
+    public bool SetForeground(IntPtr window)
+    {
+        SetCount++;
+        if (PretendSuccess) return true;
+        if (DirectSucceeds || Attached) { Current = window; return true; }
+        return false;
+    }
+    public bool IsHung(IntPtr window) { return Hung; }
+    public uint CurrentThread() { return 10; }
+    public uint WindowThread(IntPtr window) { return SameThread ? 10u : 20u; }
+    public bool Attach(uint thread, uint foregroundThread, bool attach)
+    {
+        if (attach) { AttachCount++; Attached = AllowAttach; return AllowAttach; }
+        DetachCount++; Attached = false; return true;
+    }
+    public void Raise(IntPtr window) { if (ThrowOnRaise) throw new InvalidOperationException("test"); }
 }

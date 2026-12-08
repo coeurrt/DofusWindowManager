@@ -75,6 +75,7 @@ namespace DofusWindowManager.UI
                 var source = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
                 source.AddHook(OnMessage);
                 hotkeys = new HotkeyService(source, Dispatcher); hotkeys.Invoked += Controller.Execute;
+                hotkeys.MouseInvoked += delegate(string action) { Controller.Execute(action, true); };
                 CreateTray(); ApplyHotkeys(); Controller.Windows.Refresh();
             };
             Loaded += delegate { if (Controller.Config.StartMinimized) Hide(); };
@@ -112,6 +113,7 @@ namespace DofusWindowManager.UI
             ((FrameworkElement)view.FindName("EmptyPanel")).Visibility = Controller.Rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             string errors = hotkeys != null && hotkeys.Errors.Count > 0 ? String.Join(" ", hotkeys.Errors) : null;
             ((TextBlock)view.FindName("MessageLabel")).Text = errors ?? Controller.Message ?? "Alt + Échap : suivant · Alt + Maj + Échap : précédent · F9 : afficher";
+            ((TextBlock)view.FindName("ShortcutStatusLabel")).Text = Controller.LastShortcut ?? "Dernier raccourci : aucun";
             UpdateButtons();
         }
         private void ApplyHotkeys()

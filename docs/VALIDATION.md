@@ -1,5 +1,25 @@
 # Validation de la livraison
 
+## Mise à jour 0.1.1
+
+Le clavier fonctionne avec Dofus au premier plan d’après le retour utilisateur. Les boutons souris ne basculent les fenêtres que lorsque le gestionnaire est actif dans la version 0.1.0.
+
+La 0.1.1 introduit un repli d’activation réservé à la voie souris après un refus direct. La cause exacte du défaut n’a pas pu être reproduite dans Dofus dans l’environnement automatisé ; ce repli traite l’hypothèse du droit de mise au premier plan et ajoute un diagnostic permettant de distinguer cette situation d’un clic non reçu.
+
+Les nouveaux tests isolés vérifient :
+
+- Le succès direct sans changement de la voie clavier.
+- La tentative d’activation souris après refus, et la dissociation systématique après succès, échec ou exception.
+- L’absence d’association à un thread identique ou à une fenêtre signalée bloquée.
+- La confirmation par la fenêtre réellement au premier plan, plutôt que par la seule valeur de retour de l’appel Win32.
+- Le routage des callbacks souris vers leur voie d’activation dédiée, sans génération d’événement Windows.
+- L’annulation des clics déjà en attente après mise en pause et le maintien du filtrage des événements injectés.
+- L’affichage de la source du dernier raccourci reçu.
+
+**Test utilisateur prioritaire :** quitter la 0.1.0, lancer la 0.1.1, cliquer dans une fenêtre Dofus puis essayer Souris 2 et Souris 1, gestionnaire visible en arrière-plan puis masqué dans la barre système. Si la bascule échoue, relever le dernier raccourci reçu et le message d’activation. Aucune activation réelle de Dofus n’a été effectuée automatiquement pour valider ce correctif.
+
+Références Win32 : [SetForegroundWindow](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setforegroundwindow) et [AttachThreadInput](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-attachthreadinput). Ces API ne garantissent pas le succès dans tous les contextes.
+
 ## Réalisé
 
 - Compilation Release via le compilateur Windows .NET Framework, avertissements traités comme erreurs.

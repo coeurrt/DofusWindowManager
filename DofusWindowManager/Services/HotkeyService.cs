@@ -18,7 +18,9 @@ namespace DofusWindowManager.Services
         private readonly HashSet<int> swallowed = new HashSet<int>();
         private readonly Win32.MouseProc mouseProc;
         private IntPtr mouseHook;
+        private int generation;
         public event Action<string> Invoked;
+        public event Action<string> MouseInvoked;
         public readonly List<string> Errors = new List<string>();
         public HotkeyService(HwndSource source, Dispatcher dispatcher)
         {
@@ -66,7 +68,14 @@ namespace DofusWindowManager.Services
                         {
                             swallowed.Add(button);
                             string action = match.Action;
-                            dispatcher.BeginInvoke(new Action(delegate { Invoke(action); }), DispatcherPriority.Input);
+                            int version = generation;
+                            dispatcher.BeginInvoke(new Action(delegate
+                            {
+                                if (version != generation) return;
+                                var handler = MouseInvoked;
+                                if (handler != null) handler(action);
+                                else Invoke(action);
+                            }), DispatcherPriority.Input);
                             return new IntPtr(1);
                         }
                     }
@@ -77,6 +86,7 @@ namespace DofusWindowManager.Services
         private void Invoke(string action) { var handler = Invoked; if (handler != null) handler(action); }
         private void Clear()
         {
+            generation++;
             foreach (int id in registered.Keys) Win32.UnregisterHotKey(source.Handle, id);
             registered.Clear(); mouseBindings.Clear(); swallowed.Clear();
             if (mouseHook != IntPtr.Zero) { Win32.UnhookWindowsHookEx(mouseHook); mouseHook = IntPtr.Zero; }

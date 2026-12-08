@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.1 — 30 novembre 2026
+
+- Correction ciblée de l’activation depuis les boutons latéraux lorsque le gestionnaire est en arrière-plan : nouvelle tentative Win32 avec association temporaire des files d’entrée après un refus direct.
+- Conservation de la voie clavier qui fonctionne ; aucune touche ni aucun clic synthétique.
+- Vérification de la fenêtre réellement au premier plan avant de déclarer l’activation réussie.
+- Affichage du dernier raccourci reçu, avec son heure et sa source clavier/souris.
+- Annulation des événements souris en attente après désactivation ou modification des raccourcis.
+- Tests du repli d’activation, du nettoyage en cas d’erreur et de la transmission des événements souris.
+- La validation réelle dans Dofus reste nécessaire.
+
 ## 0.1.0 — 29 novembre 2026
 
 - Première application C# / WPF portable pour Windows 11.

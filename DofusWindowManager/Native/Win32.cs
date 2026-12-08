@@ -22,6 +22,10 @@ namespace DofusWindowManager.Native
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] internal static extern int GetClassName(IntPtr window, StringBuilder text, int max);
         [DllImport("user32.dll")] internal static extern bool ShowWindowAsync(IntPtr window, int command);
         [DllImport("user32.dll")] internal static extern bool SetForegroundWindow(IntPtr window);
+        [DllImport("user32.dll")] internal static extern bool BringWindowToTop(IntPtr window);
+        [DllImport("user32.dll")] internal static extern bool IsHungAppWindow(IntPtr window);
+        [DllImport("user32.dll", SetLastError = true)] internal static extern bool AttachThreadInput(uint thread, uint attachTo, bool attach);
+        [DllImport("kernel32.dll")] internal static extern uint GetCurrentThreadId();
         [DllImport("user32.dll")] internal static extern IntPtr SetWinEventHook(uint min, uint max, IntPtr module, EventProc callback, uint process, uint thread, uint flags);
         [DllImport("user32.dll")] internal static extern bool UnhookWinEvent(IntPtr hook);
         [DllImport("user32.dll", SetLastError = true)] internal static extern bool RegisterHotKey(IntPtr window, int id, uint modifiers, uint key);

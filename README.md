@@ -1,4 +1,4 @@
-# Dofus Window Manager — v0.1.0
+# Dofus Window Manager — v0.1.1
 
 Application Windows personnelle en C# / WPF, sans AutoHotkey ni bibliothèque tierce. Elle détecte les fenêtres Dofus, mémorise l’ordre des personnages et permet uniquement de changer la fenêtre Windows active.
 
@@ -97,6 +97,10 @@ Les tests utilisent des profils distincts et une minuscule fenêtre de test hors
 La détection combine les notifications WinEvent avec un contrôle de secours toutes les deux secondes, sans boucle active. Les événements sont regroupés sur 130 ms. Un seul relevé de métadonnées est effectué par PID et par scan. Les handles de processus sont refermés immédiatement. L’activation vérifie le HWND, le PID, la classe de fenêtre et le personnage avant SetForegroundWindow, et restaure une fenêtre réduite.
 
 Les raccourcis clavier utilisent RegisterHotKey. Seuls les boutons latéraux configurés nécessitent un hook souris Win32 hors processus ; le programme n’installe aucun hook dans Dofus.
+
+Depuis la v0.1.1, la voie souris dispose d’une nouvelle tentative d’activation : si Windows refuse l’appel direct, le gestionnaire associe temporairement sa file d’entrée à celle de la fenêtre au premier plan, demande l’activation puis les dissocie immédiatement. Aucun événement clavier/souris n’est généré, aucun réglage Windows n’est modifié. La voie clavier reste inchangée. La réussite dépend toujours de Windows ; cette correction doit être vérifiée avec les boutons physiques dans Dofus.
+
+Le bas de la fenêtre affiche maintenant l’heure, la source (Clavier/Souris) et l’action du dernier raccourci reçu. Si cette ligne change mais que la fenêtre ne bascule pas, le message indique un refus d’activation. Si elle ne change pas, le clic n’est pas arrivé au gestionnaire. Les actions souris déjà en attente sont annulées lors d’une mise en pause ou d’une modification des raccourcis.
 
 ## Validation et limites
 

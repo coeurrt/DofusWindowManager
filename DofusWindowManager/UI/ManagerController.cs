@@ -42,6 +42,7 @@ namespace DofusWindowManager.UI
         public event Action Updated;
         public event Action ShowRequested;
         public string Message { get; private set; }
+        public string LastShortcut { get; private set; }
         public int WindowCount { get; private set; }
         public int PendingCount { get; private set; }
         public ManagerController(Dispatcher dispatcher) : this(dispatcher, null) { }
@@ -108,22 +109,25 @@ namespace DofusWindowManager.UI
         }
         private void RaiseUpdated() { var handler = Updated; if (handler != null) handler(); }
         public void RefreshRows() { Reconcile(latest); }
-        public void Execute(string action)
+        public void Execute(string action) { Execute(action, false); }
+        public void Execute(string action, bool fromMouse)
         {
+            LastShortcut = DateTime.Now.ToString("HH:mm:ss") + " · " + (fromMouse ? "Souris" : "Clavier") + " : " + ShortcutLabel.ActionName(action, Config);
+            RaiseUpdated();
             if (action == "show") { var h = ShowRequested; if (h != null) h(); return; }
             if (action == "next" || action == "previous")
             {
                 string target = cursor.Move(Config.Accounts.Select(a => a.Id).ToList(), new HashSet<string>(online.Keys), action == "next" ? 1 : -1, clock.ElapsedMilliseconds);
-                if (target != null) Activate(target, false);
+                if (target != null) Activate(target, false, fromMouse);
                 return;
             }
-            if (action == "main") { if (Config.MainId != null) Activate(Config.MainId, true); else Notify("Choisis un personnage principal avec ★ ou Ctrl + Alt + ²."); return; }
+            if (action == "main") { if (Config.MainId != null) Activate(Config.MainId, true, fromMouse); else Notify("Choisis un personnage principal avec ★ ou Ctrl + Alt + ²."); return; }
             if (action == "set-main")
             {
                 var active = Active(); if (active != null) SetMain(active); else Notify("Place d’abord un personnage Dofus au premier plan.");
                 return;
             }
-            if (action.StartsWith("account:")) { Activate(action.Substring(8), true); return; }
+            if (action.StartsWith("account:")) { Activate(action.Substring(8), true, fromMouse); return; }
             if (action.StartsWith("slot:"))
             {
                 string active = Active(); if (active == null) { Notify("Place d’abord un personnage Dofus au premier plan."); return; }
@@ -133,12 +137,14 @@ namespace DofusWindowManager.UI
             }
         }
         private string Active() { IntPtr h = Win32.GetForegroundWindow(); return online.Where(p => p.Value.Handle == h).Select(p => p.Key).FirstOrDefault(); }
-        public void Activate(string id, bool synchronize)
+        public void Activate(string id, bool synchronize) { Activate(id, synchronize, false); }
+        public void Activate(string id, bool synchronize, bool fromMouse)
         {
             WindowInfo info;
             if (!online.TryGetValue(id, out info)) { Notify("Personnage indisponible ou titre ambigu."); return; }
             if (synchronize) cursor.Synchronize(id);
-            if (!Windows.Activate(info)) Notify("Windows n’a pas activé la fenêtre. Vérifie qu’elle est ouverte et que Dofus n’est pas lancé en administrateur.");
+            if (!Windows.Activate(info, fromMouse)) Notify("Raccourci reçu, mais Windows n’a pas activé la fenêtre. Vérifie que Dofus et le gestionnaire sont lancés normalement, sans différence de privilèges.");
+            else Notify("Fenêtre activée : " + info.Name + ".");
         }
         public void SetMain(string id) { Config.MainId = id; SaveSoon(); RefreshRows(); Notify("Personnage principal enregistré."); }
         public void Move(string id, int index)
