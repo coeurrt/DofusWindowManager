@@ -1,5 +1,7 @@
 # Sélection réalisée en v0.2.0
 
+Mise à jour v0.2.2 : les classes affichent maintenant les créations flat colorées et hexagonales choisies par l’utilisateur. Elles remplacent les symboles de l’encyclopédie de la v0.2.1.
+
 Mise à jour v0.2.1 : le badge de la sélection n°27 affiche désormais les véritables icônes de classes validées par l’utilisateur, à la place des monogrammes. Elles sont embarquées dans l’exécutable.
 
 | N° choisi | Amélioration | Accès |
@@ -25,4 +27,4 @@ Mise à jour v0.2.1 : le badge de la sélection n°27 affiche désormais les vé
 | 48 | Diagnostic guidé, cinq étapes | Diagnostic ou Outils |
 | Bonus | Logo sobre intégré, PNG transparent et ICO multi-résolution | Fenêtre, exécutable, barre système, Assets |
 
-Les badges de classe utilisent des monogrammes, pas les illustrations officielles du jeu. Les titres inconnus ou strictement identiques nécessitent une association de session après reconnexion/redémarrage : aucun numéro de compte ni serveur ne peut être déduit de la mémoire du jeu, que le logiciel ne lit pas.
+Les badges actuels utilisent les icônes personnalisées flat. Les titres inconnus ou strictement identiques nécessitent une association de session après reconnexion/redémarrage : aucun numéro de compte ni serveur ne peut être déduit de la mémoire du jeu, que le logiciel ne lit pas.

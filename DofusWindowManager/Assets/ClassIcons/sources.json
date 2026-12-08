@@ -2,191 +2,343 @@
   {
     "slug": "feca",
     "name": "Féca",
-    "url": "https://static.ankama.com/dofus/ng/modules/mmorpg/encyclopedia/breeds/assets/logo-feca.png",
-    "size": [
-      103,
-      108
+    "design": "original custom flat hexagonal class icon",
+    "approved_sheet_sha256": "972c1348e260a54231c78721e95a92763eaac57476f0ddfa24aac7e8c03fa197",
+    "production_sheet_sha256": "6da5331ca305a4bc514c68cef5883973dcc9b140dd63c929c2fa914212506621",
+    "crop_box": [
+      35,
+      65,
+      280,
+      295
     ],
-    "sha256": "0616fa461656d234bfccfd419f850c56a3fd0b4ccebed99316656c8b0b343dd1"
+    "size": [
+      253,
+      253
+    ],
+    "sha256": "b9868e61c70b60c1b2ebf5aa446889eba1e937f3a6e873527c59463890ae9082"
   },
   {
     "slug": "osamodas",
     "name": "Osamodas",
-    "url": "https://static.ankama.com/dofus/ng/modules/mmorpg/encyclopedia/breeds/assets/logo-osamodas.png",
-    "size": [
-      109,
-      124
+    "design": "original custom flat hexagonal class icon",
+    "approved_sheet_sha256": "972c1348e260a54231c78721e95a92763eaac57476f0ddfa24aac7e8c03fa197",
+    "production_sheet_sha256": "6da5331ca305a4bc514c68cef5883973dcc9b140dd63c929c2fa914212506621",
+    "crop_box": [
+      308,
+      65,
+      553,
+      295
     ],
-    "sha256": "3b3fc6f3b8ee80465f0368c2fb38e7e58966838d6d84236210cf1a14155510e6"
+    "size": [
+      253,
+      253
+    ],
+    "sha256": "a7022443eae735758c800acae316f7d566403a33463fa0bf1e6a4c9de335067f"
   },
   {
     "slug": "enutrof",
     "name": "Enutrof",
-    "url": "https://static.ankama.com/dofus/ng/modules/mmorpg/encyclopedia/breeds/assets/logo-enutrof.png",
-    "size": [
-      92,
-      114
+    "design": "original custom flat hexagonal class icon",
+    "approved_sheet_sha256": "972c1348e260a54231c78721e95a92763eaac57476f0ddfa24aac7e8c03fa197",
+    "production_sheet_sha256": "6da5331ca305a4bc514c68cef5883973dcc9b140dd63c929c2fa914212506621",
+    "crop_box": [
+      575,
+      65,
+      823,
+      295
     ],
-    "sha256": "8e7a06325ca5b057e19a4d118726424f76c54527f4ad54f8a9a40e88610786a5"
+    "size": [
+      256,
+      256
+    ],
+    "sha256": "d18bfb1821a83ceb535b3c152cf72a9332d84ceb0a84fb7a30bd588df9d0e21e"
   },
   {
     "slug": "sram",
     "name": "Sram",
-    "url": "https://static.ankama.com/dofus/ng/modules/mmorpg/encyclopedia/breeds/assets/logo-sram.png",
-    "size": [
-      92,
-      122
+    "design": "original custom flat hexagonal class icon",
+    "approved_sheet_sha256": "972c1348e260a54231c78721e95a92763eaac57476f0ddfa24aac7e8c03fa197",
+    "production_sheet_sha256": "6da5331ca305a4bc514c68cef5883973dcc9b140dd63c929c2fa914212506621",
+    "crop_box": [
+      845,
+      65,
+      1093,
+      295
     ],
-    "sha256": "d4ae0f2b970825d5ed584522f279a01c4ce5cfadfae18b9e3bc71c56be600a13"
+    "size": [
+      256,
+      256
+    ],
+    "sha256": "7f6f216ee8e034616292a5e5864c7783d4904f5f0ee7d28f480efb37bc6e906b"
   },
   {
     "slug": "xelor",
     "name": "Xélor",
-    "url": "https://static.ankama.com/dofus/ng/modules/mmorpg/encyclopedia/breeds/assets/logo-xelor.png",
-    "size": [
-      91,
-      105
+    "design": "original custom flat hexagonal class icon",
+    "approved_sheet_sha256": "972c1348e260a54231c78721e95a92763eaac57476f0ddfa24aac7e8c03fa197",
+    "production_sheet_sha256": "6da5331ca305a4bc514c68cef5883973dcc9b140dd63c929c2fa914212506621",
+    "crop_box": [
+      1118,
+      65,
+      1366,
+      295
     ],
-    "sha256": "5799b9e97b299b68f86df791a9d92147740ef1f594532c436206639966127a61"
+    "size": [
+      256,
+      256
+    ],
+    "sha256": "4d145b9eecd37bf1bbfc3b31f102631879884225fd2584c7a1e9577d84244eae"
   },
   {
     "slug": "ecaflip",
     "name": "Écaflip",
-    "url": "https://static.ankama.com/dofus/ng/modules/mmorpg/encyclopedia/breeds/assets/logo-ecaflip.png",
-    "size": [
-      105,
-      104
+    "design": "original custom flat hexagonal class icon",
+    "approved_sheet_sha256": "972c1348e260a54231c78721e95a92763eaac57476f0ddfa24aac7e8c03fa197",
+    "production_sheet_sha256": "6da5331ca305a4bc514c68cef5883973dcc9b140dd63c929c2fa914212506621",
+    "crop_box": [
+      35,
+      329,
+      280,
+      556
     ],
-    "sha256": "0ccee0e79848a480cd78580b6f0740a023b4e861094b78ec71e7ad51e1f58c28"
+    "size": [
+      253,
+      253
+    ],
+    "sha256": "b38f6bce84ffafaa0853ebc89e9eb177c09adec6486460a566bce51d369db9ce"
   },
   {
     "slug": "eniripsa",
     "name": "Eniripsa",
-    "url": "https://static.ankama.com/dofus/ng/modules/mmorpg/encyclopedia/breeds/assets/logo-eniripsa.png",
-    "size": [
-      91,
-      104
+    "design": "original custom flat hexagonal class icon",
+    "approved_sheet_sha256": "972c1348e260a54231c78721e95a92763eaac57476f0ddfa24aac7e8c03fa197",
+    "production_sheet_sha256": "6da5331ca305a4bc514c68cef5883973dcc9b140dd63c929c2fa914212506621",
+    "crop_box": [
+      305,
+      329,
+      553,
+      556
     ],
-    "sha256": "8a5fa0e00473ec41e0726ff214e024bbb4d3b2e1b23e7685202d79f7c623f5cf"
+    "size": [
+      256,
+      256
+    ],
+    "sha256": "44b730b4869f52e232bd82f1a1cc256ce02745eea85efdf63854b957e89ff675"
   },
   {
     "slug": "iop",
     "name": "Iop",
-    "url": "https://static.ankama.com/dofus/ng/modules/mmorpg/encyclopedia/breeds/assets/logo-iop.png",
-    "size": [
-      119,
-      134
+    "design": "original custom flat hexagonal class icon",
+    "approved_sheet_sha256": "972c1348e260a54231c78721e95a92763eaac57476f0ddfa24aac7e8c03fa197",
+    "production_sheet_sha256": "6da5331ca305a4bc514c68cef5883973dcc9b140dd63c929c2fa914212506621",
+    "crop_box": [
+      575,
+      329,
+      823,
+      556
     ],
-    "sha256": "18916fe05915d78f8f301041dd9028e731d71af961b60e00408836b5410265ce"
+    "size": [
+      256,
+      256
+    ],
+    "sha256": "4f19de57877d91be50eed00349ac687421544d2bab5b0a20891802415c6ecf79"
   },
   {
     "slug": "cra",
     "name": "Crâ",
-    "url": "https://static.ankama.com/dofus/ng/modules/mmorpg/encyclopedia/breeds/assets/logo-cra.png",
-    "size": [
-      111,
-      113
+    "design": "original custom flat hexagonal class icon",
+    "approved_sheet_sha256": "972c1348e260a54231c78721e95a92763eaac57476f0ddfa24aac7e8c03fa197",
+    "production_sheet_sha256": "6da5331ca305a4bc514c68cef5883973dcc9b140dd63c929c2fa914212506621",
+    "crop_box": [
+      845,
+      329,
+      1093,
+      556
     ],
-    "sha256": "180e0053e1e18c7fd69634b5b67d5a7425abbf1752f5ef1ec7bc5b9da70c1332"
+    "size": [
+      256,
+      256
+    ],
+    "sha256": "d4bc26b7f400307757f5d3a8f978ba47e6582ff26c4ec42e8dc2293833190919"
   },
   {
     "slug": "sadida",
     "name": "Sadida",
-    "url": "https://static.ankama.com/dofus/ng/modules/mmorpg/encyclopedia/breeds/assets/logo-sadida.png",
-    "size": [
-      91,
-      104
+    "design": "original custom flat hexagonal class icon",
+    "approved_sheet_sha256": "972c1348e260a54231c78721e95a92763eaac57476f0ddfa24aac7e8c03fa197",
+    "production_sheet_sha256": "6da5331ca305a4bc514c68cef5883973dcc9b140dd63c929c2fa914212506621",
+    "crop_box": [
+      1115,
+      329,
+      1369,
+      556
     ],
-    "sha256": "06016bbc990ab5e7a026199e9b23f8adcc17290e16cfeb01a8ea0656d0a75bf0"
+    "size": [
+      262,
+      262
+    ],
+    "sha256": "3cf2629567a5309bc2ef7afbdca6f9dfecb1dc1b202091187b241830bef8c3f2"
   },
   {
     "slug": "sacrieur",
     "name": "Sacrieur",
-    "url": "https://static.ankama.com/dofus/ng/modules/mmorpg/encyclopedia/breeds/assets/logo-sacrieur.png",
-    "size": [
-      91,
-      104
+    "design": "original custom flat hexagonal class icon",
+    "approved_sheet_sha256": "972c1348e260a54231c78721e95a92763eaac57476f0ddfa24aac7e8c03fa197",
+    "production_sheet_sha256": "6da5331ca305a4bc514c68cef5883973dcc9b140dd63c929c2fa914212506621",
+    "crop_box": [
+      35,
+      584,
+      280,
+      811
     ],
-    "sha256": "5437e88c9f19e3a495bc70f20b7a564bc0f90c1d08d625875704f1aedefcb584"
+    "size": [
+      253,
+      253
+    ],
+    "sha256": "c1b06acc40a2f2cbbf5d47efb332e71fe9dfa9af7631b2fe5aeb559ba7f0e554"
   },
   {
     "slug": "pandawa",
     "name": "Pandawa",
-    "url": "https://static.ankama.com/dofus/ng/modules/mmorpg/encyclopedia/breeds/assets/logo-pandawa.png",
-    "size": [
-      91,
-      104
+    "design": "original custom flat hexagonal class icon",
+    "approved_sheet_sha256": "972c1348e260a54231c78721e95a92763eaac57476f0ddfa24aac7e8c03fa197",
+    "production_sheet_sha256": "6da5331ca305a4bc514c68cef5883973dcc9b140dd63c929c2fa914212506621",
+    "crop_box": [
+      305,
+      584,
+      556,
+      811
     ],
-    "sha256": "0d56a0d9a287e6cb024fdd9a37d7c98d848e0995804a2c5cb46121de8a9ffff8"
+    "size": [
+      259,
+      259
+    ],
+    "sha256": "b635abbf64b774495cec0f10d45c954b4dac19e7c15a68481022411be763aa43"
   },
   {
     "slug": "roublard",
     "name": "Roublard",
-    "url": "https://static.ankama.com/dofus/ng/modules/mmorpg/encyclopedia/breeds/assets/logo-roublard.png",
-    "size": [
-      99,
-      106
+    "design": "original custom flat hexagonal class icon",
+    "approved_sheet_sha256": "972c1348e260a54231c78721e95a92763eaac57476f0ddfa24aac7e8c03fa197",
+    "production_sheet_sha256": "6da5331ca305a4bc514c68cef5883973dcc9b140dd63c929c2fa914212506621",
+    "crop_box": [
+      575,
+      584,
+      823,
+      811
     ],
-    "sha256": "4e231c0aa952c9bbd8a72e6905c4940a4d2a25dc642b50790410b2f9b7544276"
+    "size": [
+      256,
+      256
+    ],
+    "sha256": "1e2ebf27e77fb2de5c3f1d54dbebca4a662abd93c6fb9cb782b53979191a878f"
   },
   {
     "slug": "zobal",
     "name": "Zobal",
-    "url": "https://static.ankama.com/dofus/ng/modules/mmorpg/encyclopedia/breeds/assets/logo-zobal.png",
-    "size": [
-      101,
-      110
+    "design": "original custom flat hexagonal class icon",
+    "approved_sheet_sha256": "972c1348e260a54231c78721e95a92763eaac57476f0ddfa24aac7e8c03fa197",
+    "production_sheet_sha256": "6da5331ca305a4bc514c68cef5883973dcc9b140dd63c929c2fa914212506621",
+    "crop_box": [
+      845,
+      584,
+      1096,
+      811
     ],
-    "sha256": "51d39ca6ceb576b575788b47a92dff86e68e61217478663bcfce88ae865916e4"
+    "size": [
+      259,
+      259
+    ],
+    "sha256": "17519c29647fd3bb3bc1761fc82523420533f7231930b927f50be965dd287a14"
   },
   {
     "slug": "steamer",
     "name": "Steamer",
-    "url": "https://static.ankama.com/dofus/ng/modules/mmorpg/encyclopedia/breeds/assets/logo-steamer.png",
-    "size": [
-      91,
-      104
+    "design": "original custom flat hexagonal class icon",
+    "approved_sheet_sha256": "972c1348e260a54231c78721e95a92763eaac57476f0ddfa24aac7e8c03fa197",
+    "production_sheet_sha256": "6da5331ca305a4bc514c68cef5883973dcc9b140dd63c929c2fa914212506621",
+    "crop_box": [
+      1115,
+      584,
+      1369,
+      811
     ],
-    "sha256": "9db6de3a887e62bb70276a4180143072bfb986ad84c4d1df4ac06ac0a8ef6a7e"
+    "size": [
+      262,
+      262
+    ],
+    "sha256": "366fe9d926e275693e7aa612a7c828408067ec00558ac18d353107d9c4a48f54"
   },
   {
     "slug": "eliotrope",
     "name": "Eliotrope",
-    "url": "https://static.ankama.com/dofus/ng/modules/mmorpg/encyclopedia/breeds/assets/logo-eliotrope.png",
-    "size": [
-      103,
-      108
+    "design": "original custom flat hexagonal class icon",
+    "approved_sheet_sha256": "972c1348e260a54231c78721e95a92763eaac57476f0ddfa24aac7e8c03fa197",
+    "production_sheet_sha256": "6da5331ca305a4bc514c68cef5883973dcc9b140dd63c929c2fa914212506621",
+    "crop_box": [
+      35,
+      836,
+      280,
+      1066
     ],
-    "sha256": "fe874437c142116cf8cc83fe5ccccc89a38a70bdba68e2317f9d4659b99d40d9"
+    "size": [
+      253,
+      253
+    ],
+    "sha256": "a9b8ec9829752bcc7e5a78aa6ab99278c0f10ee1fe8bc8d878d682e5babd32bf"
   },
   {
     "slug": "huppermage",
     "name": "Huppermage",
-    "url": "https://static.ankama.com/dofus/ng/modules/mmorpg/encyclopedia/breeds/assets/logo-huppermage.png",
-    "size": [
-      355,
-      361
+    "design": "original custom flat hexagonal class icon",
+    "approved_sheet_sha256": "972c1348e260a54231c78721e95a92763eaac57476f0ddfa24aac7e8c03fa197",
+    "production_sheet_sha256": "6da5331ca305a4bc514c68cef5883973dcc9b140dd63c929c2fa914212506621",
+    "crop_box": [
+      305,
+      836,
+      556,
+      1066
     ],
-    "sha256": "54d510e47ab8bbc169997f96c714281e818e458c40c224e049c25ed8d55bbbce"
+    "size": [
+      259,
+      259
+    ],
+    "sha256": "ff91b4707b229f4d1c9ed5583da403d4ba05686b753ac5a85dda9642f314932b"
   },
   {
     "slug": "ouginak",
     "name": "Ouginak",
-    "url": "https://static.ankama.com/dofus/ng/modules/mmorpg/encyclopedia/breeds/assets/logo-ouginak.png",
-    "size": [
-      92,
-      114
+    "design": "original custom flat hexagonal class icon",
+    "approved_sheet_sha256": "972c1348e260a54231c78721e95a92763eaac57476f0ddfa24aac7e8c03fa197",
+    "production_sheet_sha256": "6da5331ca305a4bc514c68cef5883973dcc9b140dd63c929c2fa914212506621",
+    "crop_box": [
+      575,
+      839,
+      823,
+      1066
     ],
-    "sha256": "cb55b6478d0f3688e50a8f12ba5d77a82eaac55d7cb3298f5ba180730a4f35db"
+    "size": [
+      256,
+      256
+    ],
+    "sha256": "6a99e1748f2aae9ec0525f83f6737e4fc7dcc3bce2f9578678c5bd6a6c20667b"
   },
   {
     "slug": "forgelance",
     "name": "Forgelance",
-    "url": "https://static.ankama.com/dofus/ng/modules/mmorpg/encyclopedia/breeds/assets/logo-forgelance.png",
-    "size": [
-      564,
-      600
+    "design": "original custom flat hexagonal class icon",
+    "approved_sheet_sha256": "972c1348e260a54231c78721e95a92763eaac57476f0ddfa24aac7e8c03fa197",
+    "production_sheet_sha256": "6da5331ca305a4bc514c68cef5883973dcc9b140dd63c929c2fa914212506621",
+    "crop_box": [
+      845,
+      839,
+      1093,
+      1066
     ],
-    "sha256": "2d551dbc0961bba28778aaffc4c06031364a0fb7e5ca7308b207f32dad283158"
+    "size": [
+      256,
+      256
+    ],
+    "sha256": "f815769f65d65f6b0c708adec6831b2cc63d986f894a55b7e09fff3ab6389f59"
   }
 ]

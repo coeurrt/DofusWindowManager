@@ -1,13 +1,14 @@
-# Icônes de classes — v0.2.1
+# Icônes de classes — v0.2.2
 
-Le jeu de 19 symboles a été validé par l’utilisateur sur Dofus-class-icons-preview.png avant intégration.
+Les 19 icônes sont des créations personnalisées au style flat coloré, avec fonds hexagonaux et pictogrammes de classe. La proposition a été validée par l’utilisateur avant intégration. Ce ne sont pas les symboles officiels d’Ankama.
 
-- Source : ressources publiques de l’encyclopédie Dofus, hébergées par Ankama.
-- URL de base : https://static.ankama.com/dofus/ng/modules/mmorpg/encyclopedia/breeds/assets/
-- Noms : logo-feca.png, logo-osamodas.png, etc.
-- PNG originaux conservés sans retouche ; seul le décodage d’affichage est réduit en mémoire.
-- Liste complète, URL et SHA-256 : DofusWindowManager/Assets/ClassIcons/sources.json.
-- Images affichées à 28 px, couleurs d’origine, cadre de personnage personnalisable.
-- Ressources embarquées et mises en cache, sans connexion réseau nécessaire.
+La planche de présentation a été préparée sur fond transparent par l’outil de création d’images, en conservant les motifs et couleurs approuvés. Les 19 tuiles ont ensuite été exportées séparément sans leurs textes de présentation.
 
-Visuels de classes © Ankama. Le logiciel demeure un outil personnel non affilié à Ankama.
+- PNG individuels : DofusWindowManager/Assets/ClassIcons/.
+- Origine, empreinte de la planche approuvée, empreinte de la feuille de production, cadrage et SHA-256 de chaque PNG : sources.json.
+- Affichage à 28 px, couleurs préservées, cadre de personnage personnalisable.
+- Images embarquées, mises en cache et utilisables hors connexion.
+- Décor de présentation et textes exclus des ressources affichées.
+
+Les icônes de l’encyclopédie présentes en v0.2.1 ont été remplacées. La logique de profils et de gestion des fenêtres est conservée.
+

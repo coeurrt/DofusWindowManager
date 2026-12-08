@@ -1,5 +1,11 @@
 # Validation de la livraison
 
+## Mise à jour 0.2.2
+
+L’utilisateur a validé la proposition de 19 icônes flat colorées dans des tuiles hexagonales. Une version transparente de production est exportée en PNG individuels. La matrice reste identique : bouclier, patte, pièces, crâne, sablier, dés, plume, épée, arc, feuille, goutte, tonneau, bombe, masque, engrenage, portails, rune, loup et lance.
+
+Les tests vérifient que les images embarquées correspondent au manifeste des exports, que les 19 classes sont chargées et que les variantes d’accents/casse partagent le cache. Les rendus normale et compacte sont inspectés. Aucun changement du fonctionnement Windows n’est introduit.
+
 ## Mise à jour 0.2.1
 
 Les 19 symboles de classes ont été présentés sur une planche puis approuvés par l’utilisateur avant intégration. Les PNG originaux sont embarqués dans l’exécutable ; leurs empreintes SHA-256 sont comparées au manifeste de la proposition approuvée.

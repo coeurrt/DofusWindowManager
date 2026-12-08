@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.2 — 30 novembre 2026
+
+- Remplacement des symboles Ankama par les 19 créations personnalisées flat colorées validées par l’utilisateur.
+- Tuiles hexagonales et PNG transparents, affichage à 28 px dans les deux vues.
+- Couleurs et motifs de la proposition conservés ; seuls le fond de présentation et les textes ont été retirés pour l’export.
+- Chargement embarqué et cache mémoire conservés, sans téléchargement.
+- Aucun changement des profils, raccourcis ou de l’activation des fenêtres.
+
 ## 0.2.1 — 30 novembre 2026
 
 - Remplacement des monogrammes par les 19 icônes de classes approuvées par l’utilisateur.

@@ -69,7 +69,17 @@ internal static partial class Tests
             using (var algorithm = System.Security.Cryptography.SHA256.Create())
                 sameAssets &= image != null && BitConverter.ToString(algorithm.ComputeHash(image)).Replace("-", "").ToLowerInvariant() == entry.Groups["hash"].Value;
         }
-        Check(sameAssets, "compiled icon bytes match assets approved in preview");
+        Check(sameAssets, "compiled flat icon bytes match production export manifest");
+        bool transparent = true;
+        foreach (string slug in ClassIcons.Supported)
+        {
+            var bitmap = (BitmapSource)ClassIcons.Get(slug);
+            var converted = new FormatConvertedBitmap(bitmap, PixelFormats.Bgra32, null, 0);
+            var corner = new byte[4];
+            converted.CopyPixels(new Int32Rect(0, 0, 1, 1), corner, 4, 0);
+            transparent &= corner[3] == 0;
+        }
+        Check(transparent, "flat icon corners remain transparent without presentation background");
         Check(ThemeService.AccentText("#000000") == Brushes.White && ThemeService.AccentText("#FFFFFF") == Brushes.Black, "accent button foreground follows contrast");
         var history = new SettingsStore(Path.Combine(root, "history")); var historyConfig = Configuration.Create(0xDE);
         for (int i = 1; i <= 15; i++) { historyConfig.Accent = "#" + i.ToString("X6"); history.Save(historyConfig); }
