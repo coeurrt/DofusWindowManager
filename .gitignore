@@ -1,0 +1,7 @@
+artifacts/
+outputs/
+work/
+**/bin/
+**/obj/
+.vs/
+*.user
