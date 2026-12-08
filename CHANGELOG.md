@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1 — 30 novembre 2026
+
+- Remplacement des monogrammes par les 19 icônes de classes approuvées par l’utilisateur.
+- Couleurs conservées, images de 28 px en vue normale et compacte, cadre de couleur du personnage conservé.
+- Images embarquées, cache mémoire et normalisation des accents/casse ; aucun téléchargement à l’exécution.
+- Indicateur neutre pour une classe non reconnue.
+- Vérification des ressources et de leurs empreintes par rapport aux fichiers de la planche validée.
+
 ## 0.2.0 — 30 novembre 2026
 
 - Profils de teams avec ordre, membres, principal et exclusions indépendants ; création et duplication.

@@ -189,13 +189,6 @@ namespace DofusWindowManager.Core
             var match = Regex.Match(title.Trim(), @"^.+?\s+[-–—|]\s+(?<class>.+?)\s+[-–—|]\s+\d+(?:\.\d+){1,4}\s+[-–—|]\s+\S.*$");
             return match.Success ? match.Groups["class"].Value.Trim() : null;
         }
-        public static string ClassBadge(string name)
-        {
-            if (String.IsNullOrWhiteSpace(name)) return "·";
-            if (name.Equals("Enutrof", StringComparison.OrdinalIgnoreCase)) return "ET";
-            if (name.Equals("Sacrieur", StringComparison.OrdinalIgnoreCase)) return "SC";
-            return name.Substring(0, Math.Min(2, name.Length)).ToUpperInvariant();
-        }
     }
 
     public sealed class WindowInfo

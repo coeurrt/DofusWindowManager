@@ -49,7 +49,27 @@ internal static partial class Tests
         Check(Configuration.FindConflict(migrated.Shortcuts) != null, "conflicts remain detected with multiple alternatives");
         migrated.Shortcuts.RemoveAt(migrated.Shortcuts.Count - 1);
         Check(TitleParser.ClassName("Perso - Huppermage - 3.7.14.18 - Release") == "Huppermage" &&
-            TitleParser.ClassBadge("Huppermage") == "HU" && TitleParser.ClassBadge(null) == "·", "class badges derive from title with unknown fallback");
+            ClassIcons.Get("Huppermage") != null && ClassIcons.Get(null) == null, "class icons derive from title with unknown fallback");
+        Check(ClassIcons.Supported.Length == 19 && ClassIcons.Supported.All(s => ClassIcons.Get(s) != null && ClassIcons.Get(s).IsFrozen), "all nineteen approved icons embedded and frozen");
+        Check(Object.ReferenceEquals(ClassIcons.Get("Féca"), ClassIcons.Get(" FECA ")) &&
+            Object.ReferenceEquals(ClassIcons.Get("Crâ"), ClassIcons.Get("cra")) &&
+            Object.ReferenceEquals(ClassIcons.Get("XÉLOR"), ClassIcons.Get("xelor")) &&
+            Object.ReferenceEquals(ClassIcons.Get("Écaflip"), ClassIcons.Get("ecaflip")), "accent and case variants share cached icons");
+        Check(ClassIcons.Get("classe inconnue") == null && !new AccountRow { ClassName = "inconnue" }.HasClassIcon, "unrecognized class uses neutral fallback");
+        string manifest;
+        using (var stream = typeof(ClassIcons).Assembly.GetManifestResourceStream("ClassIcons.sources.json"))
+        using (var reader = new StreamReader(stream)) manifest = reader.ReadToEnd();
+        var entries = System.Text.RegularExpressions.Regex.Matches(manifest,
+            @"""slug""\s*:\s*""(?<slug>[a-z]+)"".*?""sha256""\s*:\s*""(?<hash>[a-f0-9]{64})""",
+            System.Text.RegularExpressions.RegexOptions.Singleline);
+        bool sameAssets = entries.Count == 19;
+        foreach (System.Text.RegularExpressions.Match entry in entries)
+        {
+            using (var image = typeof(ClassIcons).Assembly.GetManifestResourceStream("ClassIcons." + entry.Groups["slug"].Value + ".png"))
+            using (var algorithm = System.Security.Cryptography.SHA256.Create())
+                sameAssets &= image != null && BitConverter.ToString(algorithm.ComputeHash(image)).Replace("-", "").ToLowerInvariant() == entry.Groups["hash"].Value;
+        }
+        Check(sameAssets, "compiled icon bytes match assets approved in preview");
         Check(ThemeService.AccentText("#000000") == Brushes.White && ThemeService.AccentText("#FFFFFF") == Brushes.Black, "accent button foreground follows contrast");
         var history = new SettingsStore(Path.Combine(root, "history")); var historyConfig = Configuration.Create(0xDE);
         for (int i = 1; i <= 15; i++) { historyConfig.Accent = "#" + i.ToString("X6"); history.Save(historyConfig); }
@@ -138,7 +158,10 @@ internal static partial class Tests
     private static void RenderPreview(string root)
     {
         var ui = new MainWindow(Path.Combine(root, "preview"));
-        var windows = TeamWindows(); ApplySnapshot(ui.Controller, windows);
+        var windows = TeamWindows();
+        windows[1].Title = "Perso2 - Huppermage - 3.7.1 - Release";
+        windows[2].Title = "Perso3 - Forgelance - 3.7.1 - Release";
+        ApplySnapshot(ui.Controller, windows);
         ui.Controller.EditAccount("perso1", "Tank", "#79C6FF", false); ui.Controller.SetMain("perso1");
         var grid = (Grid)ui.Content;
         ((TextBox)grid.FindName("SearchBox")).Text = "Tank";

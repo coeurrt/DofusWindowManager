@@ -34,6 +34,8 @@ $compilerArgs = @('/nologo','/target:winexe','/platform:anycpu','/optimize+','/w
     ('/win32icon:' + $iconPath),('/resource:' + (Join-Path $sourceRoot 'Views\Theme.xaml') + ',Theme.xaml'),
     ('/resource:' + (Join-Path $sourceRoot 'Views\MainView.xaml') + ',MainView.xaml'))
 $compilerArgs += '/resource:' + (Join-Path $sourceRoot 'Assets\logo.png') + ',Logo.png'
+$compilerArgs += Get-ChildItem -LiteralPath (Join-Path $sourceRoot 'Assets\ClassIcons') -Filter '*.png' -File | Sort-Object Name | ForEach-Object { '/resource:' + $_.FullName + ',ClassIcons.' + $_.Name }
+$compilerArgs += '/resource:' + (Join-Path $sourceRoot 'Assets\ClassIcons\sources.json') + ',ClassIcons.sources.json'
 & $compiler @compilerArgs @references @files
 if ($LASTEXITCODE -ne 0) { throw 'Compilation échouée.' }
 Copy-Item -LiteralPath (Join-Path $sourceRoot 'DofusWindowManager.exe.config') -Destination $output -Force

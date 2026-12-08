@@ -27,7 +27,8 @@ namespace DofusWindowManager.UI
         public bool Compact { get; set; }
         public string Color { get; set; }
         public string ClassName { get; set; }
-        public string ClassBadge { get { return TitleParser.ClassBadge(ClassName); } }
+        public System.Windows.Media.ImageSource ClassIcon { get { return ClassIcons.Get(ClassName); } }
+        public bool HasClassIcon { get { return ClassIcon != null; } }
         public string Title { get; set; }
         public long WindowHandle { get; set; }
         public string MainLabel { get { return IsMain ? "PRINCIPAL" : ""; } }

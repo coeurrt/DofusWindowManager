@@ -1,4 +1,4 @@
-# Dofus Window Manager — v0.2.0
+# Dofus Window Manager — v0.2.1
 
 Application Windows personnelle C# / WPF pour gérer les fenêtres Dofus Unity. Aucun AutoHotkey, aucune dépendance NuGet, aucune lecture de mémoire de jeu et aucune action en jeu.
 
@@ -29,7 +29,9 @@ Sélectionner un personnage puis **Personnaliser** pour changer son surnom d’a
 
 Le menu **···** permet aussi d’exclure ou de réintégrer un personnage, de le déplacer et d’oublier une entrée déconnectée. Une exclusion reste enregistrée jusqu’à réintégration ; le principal et les raccourcis directs peuvent toujours activer ce personnage.
 
-Les badges de classe sont des monogrammes sobres (HU, FE, ZO…), tirés de la classe reconnue dans le titre. Le nom complet apparaît au survol. Ce ne sont pas les illustrations officielles du jeu. La dernière classe connue reste mémorisée hors ligne.
+Les lettres sont remplacées par les 19 icônes de classes validées sur la planche de proposition, issues des ressources de l’encyclopédie Ankama. Les images gardent leurs couleurs d’origine et sont affichées à 28 px dans les vues normale et compacte. Le nom complet apparaît au survol. La dernière classe connue reste mémorisée hors ligne. Un point d’interrogation remplace l’icône quand la classe n’est pas reconnue.
+
+Les PNG sont embarqués dans l’exécutable et chargés en mémoire une seule fois par classe : aucun téléchargement au lancement ni dépendance à un dossier d’images externe. La reconnaissance accepte notamment Féca/Feca, Crâ/Cra, Xélor/Xelor et Écaflip/Ecaflip. Sources et empreintes des images : Assets/ClassIcons/sources.json dans le projet. Visuels de classes © Ankama.
 
 La recherche filtre nom, surnom et classe. Elle ne modifie pas l’ordre ni les personnages parcourus par les raccourcis.
 
@@ -116,8 +118,8 @@ Dans le dossier source, avec PowerShell :
 
 Les scripts utilisent le compilateur C# et les assemblages WPF Windows, sans téléchargement. Pour un dossier de sortie différent :
 
-    .\build.ps1 -OutputDirectory .\artifacts\release-0.2.0
-    .\test.ps1 -AppDirectory .\artifacts\release-0.2.0
+    .\build.ps1 -OutputDirectory .\artifacts\release-0.2.1
+    .\test.ps1 -AppDirectory .\artifacts\release-0.2.1
 
 Alternative : DofusWindowManager.sln dans Visual Studio, développement de bureau .NET et outils de ciblage .NET Framework 4.8. Le XAML et le logo sont des ressources embarquées. tools/MakeIcon.ps1 convertit le logo fourni en ICO multi-résolution ; aucune génération d’image ni accès réseau n’est nécessaire pour compiler.
 

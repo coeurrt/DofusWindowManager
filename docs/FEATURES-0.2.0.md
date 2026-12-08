@@ -1,5 +1,7 @@
 # Sélection réalisée en v0.2.0
 
+Mise à jour v0.2.1 : le badge de la sélection n°27 affiche désormais les véritables icônes de classes validées par l’utilisateur, à la place des monogrammes. Elles sont embarquées dans l’exécutable.
+
 | N° choisi | Amélioration | Accès |
 | --- | --- | --- |
 | 3 | Profils de teams avec membres et ordre indépendants | Sélecteur et Profils |

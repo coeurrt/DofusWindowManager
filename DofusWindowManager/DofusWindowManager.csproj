@@ -19,6 +19,8 @@
     <EmbeddedResource Include="Views\Theme.xaml"><LogicalName>Theme.xaml</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="Views\MainView.xaml"><LogicalName>MainView.xaml</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="Assets\logo.png"><LogicalName>Logo.png</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="Assets\ClassIcons\*.png"><LogicalName>ClassIcons.%(Filename)%(Extension)</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="Assets\ClassIcons\sources.json"><LogicalName>ClassIcons.sources.json</LogicalName></EmbeddedResource>
     <None Include="app.manifest"/><None Include="DofusWindowManager.exe.config"/>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets"/>

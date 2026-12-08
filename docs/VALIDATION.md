@@ -1,5 +1,11 @@
 # Validation de la livraison
 
+## Mise à jour 0.2.1
+
+Les 19 symboles de classes ont été présentés sur une planche puis approuvés par l’utilisateur avant intégration. Les PNG originaux sont embarqués dans l’exécutable ; leurs empreintes SHA-256 sont comparées au manifeste de la proposition approuvée.
+
+Les tests vérifient le chargement des 19 ressources, le cache d’images figées, les variantes d’accents et de casse, le cas d’une classe inconnue et les rendus WPF des vues normale et compacte. La logique de profils, de détection et d’activation n’est pas modifiée par cette mise à jour.
+
 ## Mise à jour 0.2.0
 
 Compilation vérifiée avec avertissements traités comme erreurs. Le rapport joint contient les résultats exécutés, sans comptabiliser les vérifications natives ignorées comme réussies.
