@@ -1,0 +1,87 @@
+{
+  "reconstructed": true,
+  "missing_versions": [],
+  "versions": [
+    {
+      "version": "0.1.0",
+      "tag": "v0.1.0",
+      "commit": "312afef026b79ca007d9adb577d59124530541b4",
+      "archive": "DofusWindowManager-0.1.0.zip",
+      "archive_sha256": "02fee4f44376ce844dbba912e4a74dbf5361ed3dd20e815510b679fb0e4296d2",
+      "source_files": 26,
+      "source_bytes_verified": true
+    },
+    {
+      "version": "0.1.1",
+      "tag": "v0.1.1",
+      "commit": "46d08a098379a1f772adc29425404deb38ba4a44",
+      "archive": "DofusWindowManager-0.1.1.zip",
+      "archive_sha256": "d43cd38c8098c360f7aa120441b49b2c6b1a57a12f8ddf9ceffcb8248fe936fe",
+      "source_files": 27,
+      "source_bytes_verified": true
+    },
+    {
+      "version": "0.1.2",
+      "tag": "v0.1.2",
+      "commit": "4f329af1d796d552d9081e4fe3605e69dbfaaf9e",
+      "archive": "DofusWindowManager-0.1.2.zip",
+      "archive_sha256": "3c44bdab56370b4b7e7a995ff87e9729819fdc162fa2bf6de900391b7742ae98",
+      "source_files": 28,
+      "source_bytes_verified": true
+    },
+    {
+      "version": "0.2.0",
+      "tag": "v0.2.0",
+      "commit": "b13b7934328eee06285499ff89e64895b3a51b19",
+      "archive": "DofusWindowManager-0.2.0.zip",
+      "archive_sha256": "ab20dacce11b07f331c0079dded736d64306659be35f091f082a6973420b7ccd",
+      "source_files": 41,
+      "source_bytes_verified": true
+    },
+    {
+      "version": "0.2.1",
+      "tag": "v0.2.1",
+      "commit": "bd6e35329ca2c39040251b381c2e86f4e158b61c",
+      "archive": "DofusWindowManager-0.2.1.zip",
+      "archive_sha256": "e72feca10e05ac60a1b0e85691e6daa6ddc17e0e5bed3ba78920cbc93a7a34a2",
+      "source_files": 63,
+      "source_bytes_verified": true
+    },
+    {
+      "version": "0.2.2",
+      "tag": "v0.2.2",
+      "commit": "b330be1f14f3531ec542b9ae72c7aaeec18ab094",
+      "archive": "DofusWindowManager-0.2.2.zip",
+      "archive_sha256": "5eb5d3df142be8235c06c58286e6a6668f458300880b1fb06e028405d5ce55ff",
+      "source_files": 64,
+      "source_bytes_verified": true
+    },
+    {
+      "version": "0.3.0",
+      "tag": "v0.3.0",
+      "commit": "db679f34315656e8c4091fee5d7cd54d04d8e4a3",
+      "archive": "DofusWindowManager-0.3.0.zip",
+      "archive_sha256": "51f276e1e3f2a1f7a2c111d2975e08ffdeb74cd44e482c84800c7d10bcbde11c",
+      "source_files": 66,
+      "source_bytes_verified": true
+    },
+    {
+      "version": "0.4.0",
+      "tag": "v0.4.0",
+      "commit": "a223fb63a1f9ccce4fc3d76059e45983704e69fa",
+      "archive": "DofusWindowManager-0.4.0.zip",
+      "archive_sha256": "4abb5305d5e7e9c829023696b352ce2fc317e53ab1db51de1f78e04f5952ed22",
+      "source_files": 69,
+      "source_bytes_verified": true
+    },
+    {
+      "version": "0.4.1",
+      "tag": "v0.4.1",
+      "commit": "e4946b54e36533179c33967a61ae678dfc7eef11",
+      "archive": "DofusWindowManager-0.4.1.zip",
+      "archive_sha256": "8acedea855b13271a9151517afbfe85f159e36bfbb8d17766c1e37db88a79851",
+      "source_files": 70,
+      "source_bytes_verified": true
+    }
+  ]
+}
