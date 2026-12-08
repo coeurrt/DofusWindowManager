@@ -1,4 +1,4 @@
-# Dofus Window Manager — v0.3.0
+# Dofus Window Manager — v0.4.0
 
 Application Windows personnelle C# / WPF pour gérer les fenêtres Dofus Unity. Aucun AutoHotkey, aucune dépendance NuGet, aucune lecture de mémoire de jeu et aucune action en jeu.
 
@@ -8,9 +8,21 @@ Application Windows personnelle C# / WPF pour gérer les fenêtres Dofus Unity. 
 2. Extraire l’archive dans un dossier permanent.
 3. Lancer **app/DofusWindowManager.exe** normalement, sans administrateur. Garder son fichier .exe.config à côté.
 4. Les réglages des versions précédentes sont repris automatiquement. Depuis la v0.1.x, ordre, principal et raccourcis deviennent le profil **Tous les personnages**. Depuis la v0.2.x, les profils et raccourcis personnalisés sont conservés.
-5. Garder un exemplaire de l'ancienne archive si vous souhaitez revenir à une ancienne version. Le format de configuration passe en version 3 ; restaurer également une sauvegarde compatible avec l'ancienne application dans ce cas.
+5. Garder un exemplaire de l'ancienne archive si vous souhaitez revenir à une ancienne version. La v0.4.0 conserve le format de configuration 3 de la v0.3.0. Les versions 0.2.x et antérieures demandent une sauvegarde compatible avec leur ancien format. Une configuration créée dans un format futur plus récent est refusée sans être remplacée.
 
 Le runtime cible est .NET Framework 4.8, compatible avec 4.8.1. Il est inclus dans Windows 11 : aucun SDK ni runtime supplémentaire n’est requis sur une installation Windows 11 standard. [Documentation Microsoft](https://learn.microsoft.com/fr-fr/dotnet/framework/install/on-windows-and-server).
+
+## Trouver les options
+
+**Paramètres** est organisé en trois onglets :
+
+| Onglet | Contenu |
+| --- | --- |
+| Général | Dofus uniquement, notifications, lancement Windows, barre système et position du gestionnaire |
+| Raccourcis | Recherche d'une action ou d'une combinaison, modification, ajout et remise à zéro |
+| Apparence | Toujours au premier plan, vue compacte et couleur d'accent |
+
+Les changements sont appliqués avec **Enregistrer** ; **Annuler** les abandonne. Les raccourcis globaux sont suspendus pendant cette fenêtre et pendant les dialogues d'import/export.
 
 ## Profils de teams
 
@@ -33,15 +45,17 @@ Les classes utilisent désormais les 19 icônes personnalisées validées dans l
 
 Les PNG sont embarqués dans l’exécutable et chargés en mémoire une seule fois par classe : aucun téléchargement au lancement ni dépendance à un dossier d’images externe. La reconnaissance accepte notamment Féca/Feca, Crâ/Cra, Xélor/Xelor et Écaflip/Ecaflip. Origine et empreintes des images : Assets/ClassIcons/sources.json dans le projet. Il s’agit de créations personnalisées pour le logiciel, pas des icônes officielles du jeu.
 
-La recherche filtre nom, surnom et classe. Elle ne modifie pas l’ordre ni les personnages parcourus par les raccourcis.
+La recherche filtre nom, surnom et classe, sans tenir compte des majuscules ni des accents : « feca » retrouve « Féca ». **Ctrl + F** place le curseur dans la recherche. **Échap** ou le bouton **×** efface le filtre. Une recherche sans résultat affiche un message. Elle ne modifie pas l'ordre ni les personnages parcourus par les raccourcis. Dans la liste, **Entrée** active le personnage connecté sélectionné.
 
-**Compact** bascule vers une petite liste ; **Vue complète** revient à l’interface normale. Le menu Outils reste accessible en mode compact. Dans **Paramètres**, activer **Toujours au premier plan**, choisir la couleur d’accent avec les pastilles ou un code #RRGGBB et régler les notifications de connexion/déconnexion.
+**Compact** bascule vers une petite liste ; **Vue complète** revient à l'interface normale. Le menu Outils reste accessible en mode compact. Dans **Paramètres → Apparence**, activer **Toujours au premier plan** et choisir la couleur d'accent avec les pastilles ou un code #RRGGBB. Les notifications se règlent dans **Général**. Si un accent ou une couleur de personnage est trop sombre, les petits libellés et cadres sont éclaircis pour rester visibles sur le fond sombre ; la valeur enregistrée et la couleur des boutons restent celles choisies.
 
 Le logo est intégré à la fenêtre, à l’exécutable et à la barre système. Son PNG transparent et son ICO multi-résolution sont fournis dans les sources, sous Assets.
 
 ## Raccourcis
 
 Une ligne par action, avec toutes ses combinaisons côte à côte. Cliquer une combinaison pour la modifier ou l’effacer. Le bouton **+** sur une ligne ajoute une combinaison supplémentaire. Il n’y a pas de limite propre à l’application ; les réservations de raccourcis restent soumises à Windows.
+
+Le champ de recherche de l'onglet **Raccourcis** filtre les actions, les noms/surnoms des personnages et les combinaisons, sans accents ni distinction de casse. Effacer le filtre réaffiche toutes les lignes sans changer les raccourcis. Le bouton Raccourcis d'un personnage ouvre directement cet onglet.
 
 | Action | Valeur initiale |
 | --- | --- |
@@ -63,7 +77,7 @@ Les doublons internes sont refusés lors de l’enregistrement. Les raccourcis o
 
 La pause suspend les raccourcis de gestion des personnages. **Afficher l'application** et **Suspendre / réactiver** restent disponibles pour retrouver le gestionnaire et sortir de pause, sauf pendant une fenêtre de modification. Le bouton de la fenêtre et le menu de barre système permettent aussi de reprendre.
 
-Dans **Paramètres**, **Activer les raccourcis de personnages uniquement quand Dofus est au premier plan** est désactivé par défaut. L'activer libère les raccourcis de personnages hors de Dofus ; les boutons latéraux retrouvent leur usage dans les autres applications. F9 et la pause restent globaux. Les notifications de premier plan mettent à jour les enregistrements clavier ; une vérification au déclenchement bloque aussi les actions devenues hors contexte. Le contrôle périodique de deux secondes reste un secours si une notification Windows manque.
+Dans **Paramètres → Général**, **Dofus uniquement : raccourcis de personnages actifs dans le jeu** est désactivé par défaut. L'activer libère les raccourcis de personnages hors de Dofus ; les boutons latéraux retrouvent leur usage dans les autres applications. Les actions Afficher et Pause restent globales, même si leurs combinaisons ont été personnalisées. Les notifications de premier plan mettent à jour les enregistrements clavier ; une vérification au déclenchement bloque aussi les actions devenues hors contexte. Le contrôle périodique de deux secondes reste un secours si une notification Windows manque.
 
 **Dernier personnage utilisé** revient au dernier autre personnage connecté du profil actif, y compris après un clic manuel entre deux fenêtres de jeu. Depuis une autre application, il retrouve le personnage le plus récemment utilisé ; deux utilisations successives dans Dofus alternent entre les deux derniers. Cet historique est indépendant du curseur du cycle et repart à zéro au changement de profil ou au redémarrage. Les entrées déconnectées sont ignorées. L'action existe aussi dans Outils et dans le menu de barre système.
 
@@ -99,9 +113,15 @@ La position, la taille et l'état maximisé du gestionnaire sont mémorisés sé
 
 Dans **Outils → Sauvegardes et restauration**, choisir une révision et appliquer. La restauration valide son contenu et sauvegarde l’état actuel avant de le remplacer. Elle comprend profils, raccourcis et apparence. L’option de démarrage Windows reste synchronisée avec l’entrée réellement présente dans la session Windows.
 
-Un fichier illisible est conservé sous un nom .invalid-date avant le retour aux paramètres par défaut. Les erreurs sont dans errors.log.
+Si settings.xml est illisible ou absent, le gestionnaire essaie d'abord **settings.xml.bak**, puis l'historique du plus récent au plus ancien, en validant chaque fichier. Les valeurs par défaut ne sont utilisées que si aucune sauvegarde valide n'est disponible. Un fichier principal illisible est conservé sous un nom **.invalid-date-identifiant** avant remplacement. Lors de la sauvegarde des réglages récupérés, la copie .bak saine reste intacte. Le message en bas du gestionnaire indique la récupération ; les détails sont dans **errors.log**. Un format futur inconnu arrête le chargement sans remplacer les réglages.
 
 Les notifications regroupent brièvement les connexions/déconnexions, sans notification massive au lancement. Leur affichage dépend de Windows et peut être désactivé dans Paramètres.
+
+## Exporter ou importer les réglages
+
+**Outils → Exporter la configuration…** crée un fichier XML transportable avec les profils, personnages mémorisés, raccourcis et préférences. L'export peut servir de sauvegarde externe ou être transféré avec l'application. Il contient les noms et surnoms enregistrés. Choisir un emplacement hors du dossier interne des réglages ; aucun HWND ni accès aux comptes du jeu n'est exporté.
+
+**Outils → Importer une configuration…** valide le fichier choisi, affiche le nombre de profils, personnages et combinaisons, puis demande d'appliquer le remplacement. L'état actuel est sauvegardé avant le remplacement et reste accessible dans **Sauvegardes et restauration**. Un fichier invalide n'est pas appliqué. Le lancement au démarrage de Windows et la position de la fenêtre restent propres à ce PC ; l'import n'inscrit rien dans le registre Windows. Les associations ambiguës restent à refaire selon les règles ci-dessus. Le profil incluant tous les personnages peut ajouter les comptes détectés localement après l'import.
 
 ## Diagnostic guidé
 
@@ -132,8 +152,8 @@ Dans le dossier source, avec PowerShell :
 
 Les scripts utilisent le compilateur C# et les assemblages WPF Windows, sans téléchargement. Pour un dossier de sortie différent :
 
-    .\build.ps1 -OutputDirectory .\artifacts\release-0.3.0
-    .\test.ps1 -AppDirectory .\artifacts\release-0.3.0
+    .\build.ps1 -OutputDirectory .\artifacts\release-0.4.0
+    .\test.ps1 -AppDirectory .\artifacts\release-0.4.0
 
 Alternative : DofusWindowManager.sln dans Visual Studio, développement de bureau .NET et outils de ciblage .NET Framework 4.8. Le XAML et le logo sont des ressources embarquées. tools/MakeIcon.ps1 convertit le logo fourni en ICO multi-résolution ; aucune génération d’image ni accès réseau n’est nécessaire pour compiler.
 

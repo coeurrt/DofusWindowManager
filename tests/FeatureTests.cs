@@ -164,6 +164,7 @@ internal static partial class Tests
             Check(manager.PendingCount == 2 && manager.Rows.Where(r => r.Persistent).All(r => !r.Online), "identical persisted titles never guessed after restart");
         }
         ConvenienceTests(root);
+        ReliabilityTests(root);
         RenderPreview(root);
     }
     private static void RenderPreview(string root)
@@ -187,6 +188,11 @@ internal static partial class Tests
         Check(new FileInfo(path).Length > 1000, "main layout renders offscreen with embedded logo");
         Check(ui.Controller.Config.ActiveProfile.ToString() == "Tous les personnages", "profile selector uses readable name");
         RenderDialog(new SettingsWindow(null, ui.Controller.Config), Path.Combine(Path.GetDirectoryName(root), "preview-settings.png"), 740, 760);
+        var shortcutSettings = new SettingsWindow(null, ui.Controller.Config); shortcutSettings.FocusAction("back");
+        RenderDialog(shortcutSettings, Path.Combine(Path.GetDirectoryName(root), "preview-shortcuts.png"), 740, 760);
+        var appearanceSettings = new SettingsWindow(null, ui.Controller.Config);
+        ((TabControl)typeof(SettingsWindow).GetField("tabs", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(appearanceSettings)).SelectedIndex = 2;
+        RenderDialog(appearanceSettings, Path.Combine(Path.GetDirectoryName(root), "preview-appearance.png"), 740, 760);
         RenderDialog(new ProfilesWindow(null, ui.Controller.Config), Path.Combine(Path.GetDirectoryName(root), "preview-profiles.png"), 680, 700);
         var diagnostic = new DiagnosticsWindow(null, ui.Controller, delegate { return new List<string>(); });
         RenderDialog(diagnostic, Path.Combine(Path.GetDirectoryName(root), "preview-diagnostic.png"), 660, 690);

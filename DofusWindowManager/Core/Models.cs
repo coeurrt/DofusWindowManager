@@ -62,6 +62,7 @@ namespace DofusWindowManager.Core
     [DataContract]
     public sealed class Configuration
     {
+        public const int CurrentSchemaVersion = 3;
         [DataMember] public int SchemaVersion { get; set; }
         [DataMember] public List<Account> Accounts { get; set; }
         [DataMember] public List<Shortcut> Shortcuts { get; set; }
@@ -100,6 +101,8 @@ namespace DofusWindowManager.Core
 
         public void Upgrade()
         {
+            if ((SchemaVersion == 1 || SchemaVersion == 2) && (Accounts == null || Shortcuts == null || Accounts.Any(a => a == null) || Shortcuts.Any(s => s == null)))
+                throw new SerializationException("Configuration incomplète.");
             if (SchemaVersion == 1)
             {
                 if (Accounts == null || Shortcuts == null) throw new SerializationException("Configuration incomplète.");
@@ -139,7 +142,7 @@ namespace DofusWindowManager.Core
         public void Validate()
         {
             Upgrade();
-            if (SchemaVersion != 3 || Accounts == null || Shortcuts == null || Profiles == null || Profiles.Count == 0 ||
+            if (SchemaVersion != CurrentSchemaVersion || Accounts == null || Shortcuts == null || Profiles == null || Profiles.Count == 0 ||
                 Associations == null || !ValidColor(Accent))
                 throw new SerializationException("Format de configuration inconnu.");
             if (Accounts.Any(a => a == null || String.IsNullOrWhiteSpace(a.Id) || String.IsNullOrWhiteSpace(a.Name)) ||
@@ -177,6 +180,15 @@ namespace DofusWindowManager.Core
         {
             var duplicate = list.Where(s => !s.IsEmpty).GroupBy(s => s.Signature).FirstOrDefault(g => g.Count() > 1);
             return duplicate == null ? null : "Deux actions utilisent le même raccourci : " + String.Join(", ", duplicate.Select(s => s.Action));
+        }
+    }
+
+    public static class SearchText
+    {
+        public static bool Contains(string text, string query)
+        {
+            return System.Globalization.CultureInfo.InvariantCulture.CompareInfo.IndexOf(text ?? "", (query ?? "").Trim(),
+                System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace) >= 0;
         }
     }
 
@@ -260,3 +272,4 @@ namespace DofusWindowManager.Core
         }
     }
 }
+

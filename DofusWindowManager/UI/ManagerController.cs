@@ -73,7 +73,7 @@ namespace DofusWindowManager.UI
             saveTimer.Tick += delegate { saveTimer.Stop(); SaveNow(); };
             Windows = new WindowService(dispatcher); Windows.Changed += Reconcile;
             Windows.ForegroundChanged += ObserveForeground;
-            if (!Windows.EventsAvailable) Message = "Notifications Windows indisponibles : détection toutes les 2 secondes.";
+            if (!Windows.EventsAvailable) Message = (Message == null ? "" : Message + " ") + "Notifications Windows indisponibles : détection toutes les 2 secondes.";
         }
         public void Notify(string text) { Message = text; RaiseUpdated(); }
         public void SaveSoon() { saveTimer.Stop(); saveTimer.Start(); }
@@ -138,7 +138,7 @@ namespace DofusWindowManager.UI
                 row.IsMain = Config.ActiveProfile.MainId == id; row.Title = info != null ? info.Title : row.RealName;
                 row.WindowHandle = info == null ? 0 : info.Handle.ToInt64();
                 row.ClassName = account != null ? account.LastClass : TitleParser.ClassName(info.Title);
-                row.Color = account != null && !String.IsNullOrEmpty(account.Color) ? account.Color : Config.Accent;
+                row.Color = ThemeService.ReadableAccent(account != null && !String.IsNullOrEmpty(account.Color) ? account.Color : Config.Accent);
                 row.Excluded = Config.ActiveProfile.ExcludedIds.Contains(id); row.Compact = Config.Compact;
                 row.Status = ambiguous.Contains(id) && info == null ? "Titre identique : associer manuellement" :
                     !row.Persistent ? "À associer manuellement" : info == null ? "Déconnecté" :
@@ -192,6 +192,13 @@ namespace DofusWindowManager.UI
         {
             Config.Enabled = !Config.Enabled; ApplyChanges();
             Notify(Config.Enabled ? "Raccourcis réactivés." : "Raccourcis suspendus. Le raccourci de pause et F9 restent disponibles.");
+        }
+        public void Import(Configuration imported)
+        {
+            imported.Validate(); imported.StartWithWindows = StartupService.IsEnabled();
+            saveTimer.Stop(); Store.Save(Config); Store.Save(imported);
+            Config = imported; sessionLinks.Clear(); cursor.Reset(); history.Reset();
+            ApplyChanges(); Notify("Configuration importée. L'état précédent reste disponible dans les sauvegardes.");
         }
         public void GoBack(bool fromMouse)
         {

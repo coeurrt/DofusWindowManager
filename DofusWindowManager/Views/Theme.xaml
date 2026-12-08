@@ -2,6 +2,7 @@
   <SolidColorBrush x:Key="Surface" Color="#171D28"/>
   <SolidColorBrush x:Key="Muted" Color="#929FB5"/>
   <SolidColorBrush x:Key="Accent" Color="#B5EE7C"/>
+  <SolidColorBrush x:Key="AccentDetail" Color="#B5EE7C"/>
   <Style TargetType="Window">
     <Setter Property="Background" Value="#10151E"/><Setter Property="Foreground" Value="#EDF2FA"/>
     <Setter Property="FontFamily" Value="Segoe UI"/><Setter Property="FontSize" Value="13"/>
@@ -16,7 +17,7 @@
       </Border>
       <ControlTemplate.Triggers>
         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="Opacity" Value="0.78"/></Trigger>
-        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Chrome" Property="BorderBrush" Value="#B5EE7C"/><Setter TargetName="Chrome" Property="BorderThickness" Value="1"/></Trigger>
+        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource AccentDetail}"/><Setter TargetName="Chrome" Property="BorderThickness" Value="1"/></Trigger>
         <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Chrome" Property="Opacity" Value="0.4"/></Trigger>
       </ControlTemplate.Triggers>
     </ControlTemplate></Setter.Value></Setter>
@@ -26,6 +27,29 @@
     <Setter Property="Background" Value="#242E3E"/><Setter Property="Foreground" Value="#EDF2FA"/>
     <Setter Property="BorderBrush" Value="#50617B"/><Setter Property="CaretBrush" Value="#EDF2FA"/>
     <Setter Property="Padding" Value="8,6"/><Setter Property="Margin" Value="3"/>
+  </Style>
+  <Style TargetType="TabControl">
+    <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabControl">
+      <Grid KeyboardNavigation.TabNavigation="Local">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <TabPanel IsItemsHost="True" KeyboardNavigation.TabIndex="0"/>
+        <ContentPresenter x:Name="PART_SelectedContentHost" Grid.Row="1" ContentSource="SelectedContent" Margin="0,12,0,0"/>
+      </Grid>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="TabItem">
+    <Setter Property="Foreground" Value="#EDF2FA"/><Setter Property="Background" Value="#242E3E"/><Setter Property="Padding" Value="17,10"/><Setter Property="Margin" Value="0,0,7,0"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabItem">
+      <Border x:Name="Header" Background="{TemplateBinding Background}" CornerRadius="7" BorderThickness="1" BorderBrush="Transparent" Padding="{TemplateBinding Padding}">
+        <ContentPresenter ContentSource="Header" RecognizesAccessKey="True"/>
+      </Border>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsSelected" Value="True"><Setter TargetName="Header" Property="BorderBrush" Value="{DynamicResource AccentDetail}"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Header" Property="Background" Value="#344159"/></Trigger>
+        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Header" Property="BorderBrush" Value="#EDF2FA"/></Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
   </Style>
   <Style TargetType="ComboBox">
     <Setter Property="Background" Value="#242E3E"/><Setter Property="Foreground" Value="#EDF2FA"/>

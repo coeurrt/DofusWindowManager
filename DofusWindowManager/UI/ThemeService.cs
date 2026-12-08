@@ -20,6 +20,19 @@ namespace DofusWindowManager.UI
         public static void Apply(Configuration config)
         {
             Application.Current.Resources["Accent"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(config.Accent));
+            Application.Current.Resources["AccentDetail"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(ReadableAccent(config.Accent)));
+        }
+        public static string ReadableAccent(string hex)
+        {
+            var color = (Color)ColorConverter.ConvertFromString(hex);
+            double surface = .2126 * Linear(23) + .7152 * Linear(29) + .0722 * Linear(40);
+            for (int step = 0; step <= 255; step++)
+            {
+                byte r = (byte)(color.R + (255 - color.R) * step / 255), g = (byte)(color.G + (255 - color.G) * step / 255), b = (byte)(color.B + (255 - color.B) * step / 255);
+                double light = .2126 * Linear(r) + .7152 * Linear(g) + .0722 * Linear(b);
+                if ((light + .05) / (surface + .05) >= 4.5) return "#" + r.ToString("X2") + g.ToString("X2") + b.ToString("X2");
+            }
+            return "#FFFFFF";
         }
     }
 }

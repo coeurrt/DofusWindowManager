@@ -108,7 +108,7 @@ internal static partial class Tests
             Check(File.Exists(store.FilePath + ".bak"), "atomic replacement preserves backup");
             File.WriteAllText(store.FilePath, "<invalid>");
             loaded = store.Load(0xDE);
-            Check(loaded.Accounts.Count == 0 && store.Warning != null, "corrupt settings recovered");
+            Check(loaded.Accounts.Count == 1 && loaded.Accounts[0].Name == "A" && store.Warning.Contains("récupérée"), "corrupt settings recover last healthy backup");
             Check(Directory.GetFiles(store.DirectoryPath, "*.invalid-*").Length == 1, "corrupt original preserved");
 
             using (var manager = new ManagerController(Dispatcher.CurrentDispatcher, Path.Combine(root, "controller")))

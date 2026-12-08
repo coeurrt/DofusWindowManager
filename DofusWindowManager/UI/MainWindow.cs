@@ -103,7 +103,20 @@ namespace DofusWindowManager.UI
             Button("MoreButton").Click += delegate { ShowMore(); };
             Button("ToolsButton").Click += delegate { ShowTools(); };
             Button("QuitButton").Click += delegate { Quit(); };
-            ((TextBox)view.FindName("SearchBox")).TextChanged += delegate { filtered.Refresh(); UpdateButtons(); };
+            ((TextBox)view.FindName("SearchBox")).TextChanged += delegate { filtered.Refresh(); UpdateEmpty(); UpdateButtons(); };
+            Button("ClearSearchButton").Click += delegate { ((TextBox)view.FindName("SearchBox")).Clear(); };
+            PreviewKeyDown += delegate(object sender, KeyEventArgs e)
+            {
+                if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control)
+                { var search = (TextBox)view.FindName("SearchBox"); search.Focus(); search.SelectAll(); e.Handled = true; }
+                else if (e.Key == Key.Escape && Keyboard.Modifiers == ModifierKeys.None && ((TextBox)view.FindName("SearchBox")).Text.Length > 0)
+                { ((TextBox)view.FindName("SearchBox")).Clear(); e.Handled = true; }
+            };
+            list.KeyDown += delegate(object sender, KeyEventArgs e)
+            {
+                if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.None && Selected != null && Selected.Persistent && Selected.Online)
+                { Controller.Activate(Selected.Id, true); e.Handled = true; }
+            };
             ((ComboBox)view.FindName("ProfileCombo")).SelectionChanged += delegate
             {
                 var p = ((ComboBox)view.FindName("ProfileCombo")).SelectedItem as TeamProfile;
@@ -161,7 +174,15 @@ namespace DofusWindowManager.UI
         {
             var row = item as AccountRow; if (row == null) return false;
             string query = ((TextBox)view.FindName("SearchBox")).Text.Trim();
-            return query.Length == 0 || (row.Name + " " + row.RealName + " " + row.ClassName).IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
+            return SearchText.Contains(row.Name + " " + row.RealName + " " + row.ClassName, query);
+        }
+        private void UpdateEmpty()
+        {
+            bool searching = ((TextBox)view.FindName("SearchBox")).Text.Trim().Length > 0;
+            ((FrameworkElement)view.FindName("EmptyPanel")).Visibility = list.Items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            ((TextBlock)view.FindName("EmptyTitle")).Text = searching ? "Aucun personnage trouvé" : "Prêt pour ta team";
+            ((TextBlock)view.FindName("EmptyText")).Text = searching ? "Essaie un autre nom, surnom ou une classe. Échap efface la recherche." : "Ouvre Dofus Unity ou ajoute des personnages au profil.";
+            Button("ClearSearchButton").Visibility = ((TextBox)view.FindName("SearchBox")).Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         }
         private static AccountRow RowFrom(DependencyObject element)
         {
@@ -189,11 +210,11 @@ namespace DofusWindowManager.UI
             toggle.Background = (Brush)Application.Current.FindResource(active ? "Accent" : "Surface");
             toggle.Foreground = active ? ThemeService.AccentText(Controller.Config.Accent) : Brushes.White;
             toggle.ToolTip = Controller.Config.Enabled ? "Suspendre manuellement les raccourcis" : "Réactiver les raccourcis";
-            ((FrameworkElement)view.FindName("EmptyPanel")).Visibility = Controller.Rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             string errors = hotkeys != null && hotkeys.Errors.Count > 0 ? String.Join(" ", hotkeys.Errors) : null;
             ((TextBlock)view.FindName("MessageLabel")).Text = errors ?? Controller.Message ?? "Alt + Échap : suivant · Alt + Maj + Échap : précédent";
             ((TextBlock)view.FindName("ShortcutStatusLabel")).Text = Controller.LastShortcut ?? "Dernier raccourci : aucun";
             if (((TextBox)view.FindName("SearchBox")).Text.Trim().Length > 0) filtered.Refresh();
+            UpdateEmpty();
             updatingProfiles = true;
             var combo = (ComboBox)view.FindName("ProfileCombo");
             if (!Object.ReferenceEquals(combo.ItemsSource, Controller.Config.Profiles)) combo.ItemsSource = Controller.Config.Profiles;
@@ -294,6 +315,28 @@ namespace DofusWindowManager.UI
                 if (dialog.ShowDialog() == true) Controller.Restore(dialog.SelectedPath);
             });
         }
+        private void ExportSettings()
+        {
+            Modal(delegate
+            {
+                var dialog = new Microsoft.Win32.SaveFileDialog { Title = "Exporter la configuration", Filter = "Configuration Dofus Window Manager (*.xml)|*.xml", DefaultExt = ".xml", FileName = "DofusWindowManager-configuration.xml", AddExtension = true };
+                if (dialog.ShowDialog(this) != true) return;
+                Controller.Store.Export(Controller.Config, dialog.FileName);
+                Controller.Notify("Configuration exportée : " + System.IO.Path.GetFileName(dialog.FileName) + ".");
+            });
+        }
+        private void ImportSettings()
+        {
+            Modal(delegate
+            {
+                var dialog = new Microsoft.Win32.OpenFileDialog { Title = "Importer une configuration", Filter = "Configuration Dofus Window Manager (*.xml)|*.xml", CheckFileExists = true, Multiselect = false };
+                if (dialog.ShowDialog(this) != true) return;
+                var imported = SettingsStore.ReadConfiguration(dialog.FileName);
+                string summary = imported.Profiles.Count + " profil(s), " + imported.Accounts.Count + " personnage(s), " + imported.Shortcuts.Count(s => !s.IsEmpty) + " combinaison(s).\n\n" +
+                    "Remplacer les réglages actuels par ce fichier ? L'état actuel sera sauvegardé avant le remplacement. Le lancement Windows et la position du gestionnaire restent propres à ce PC.";
+                if (MessageBox.Show(this, summary, "Importer la configuration", MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK) Controller.Import(imported);
+            });
+        }
         private void ShowDiagnostic()
         {
             if (diagnostic != null) { diagnostic.Activate(); return; }
@@ -314,6 +357,7 @@ namespace DofusWindowManager.UI
         {
             var menu = new ContextMenu();
             AddMenu(menu, "Diagnostic guidé", ShowDiagnostic); AddMenu(menu, "Sauvegardes et restauration", RestoreBackup);
+            AddMenu(menu, "Exporter la configuration…", ExportSettings); AddMenu(menu, "Importer une configuration…", ImportSettings);
             AddMenu(menu, "Dernier personnage utilisé", delegate { Controller.GoBack(false); });
             AddMenu(menu, "Quitter", Quit); menu.PlacementTarget = Button("ToolsButton"); menu.IsOpen = true;
         }
@@ -414,4 +458,5 @@ namespace DofusWindowManager.UI
         { window.Style = (Style)Application.Current.FindResource(typeof(Window)); }
     }
 }
+
 

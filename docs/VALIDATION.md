@@ -1,5 +1,25 @@
 # Validation de la livraison
 
+## Mise à jour 0.4.0
+
+Compilation Release réussie, avertissements traités comme erreurs. **168 tests réussis et 5 vérifications natives ignorées** : RegisterHotKey renvoie toujours l'erreur Windows 5 dans l'environnement isolé. Le détail figure dans test-results.txt.
+
+Les scénarios supplémentaires vérifient la récupération depuis .bak, le repli sur l'historique si .bak est abîmé, le fichier principal absent, l'absence de toute sauvegarde valide, la conservation de l'original corrompu sans doublon et la préservation du .bak sain lors de la sauvegarde suivante. Un fichier utilisant un format futur est refusé sans modification. Les scénarios utilisent des dossiers de test séparés.
+
+L'export/import est vérifié par relecture du XML, conservation des profils et raccourcis, remplacement atomique, refus d'écraser le dossier interne, rejet des DTD/entités externes, sauvegarde de l'état précédent, import invalide sans effet et maintien du statut de lancement Windows. Aucun démarrage Windows réel n'est modifié par ces tests.
+
+La recherche est vérifiée avec accents, casse, nom réel masqué par un surnom, libellé de combinaison, résultat vide et effacement. Le bouton d'accès aux raccourcis sélectionne le bon onglet. Un accent sombre conserve des textes lisibles avec un contraste d'au moins 4,5:1 contre la surface des cartes, sans modifier la valeur sauvegardée. Les vues principale, compacte, les trois onglets des paramètres, profils et diagnostic sont rendus hors écran avec des personnages fictifs et inspectés.
+
+À essayer sur le PC :
+
+1. Ouvrir **Paramètres → Général** et vérifier le mode Dofus uniquement ; parcourir les trois onglets à l'échelle Windows utilisée.
+2. Chercher une action et un personnage dans Raccourcis, modifier une combinaison puis Annuler, recommencer puis Enregistrer.
+3. Exporter via Outils vers un dossier choisi ; réimporter le fichier, vérifier le résumé et Annuler avant de réessayer en appliquant. Vérifier ensuite la présence de l'état remplacé dans Sauvegardes et restauration.
+4. Vérifier Ctrl + F, Échap et Entrée dans la fenêtre principale, sans confusion avec les raccourcis globaux du jeu.
+5. Tester normalement les raccourcis clavier et les deux boutons latéraux dans Dofus et hors de Dofus. Le parcours de la v0.3.0 pour pause, dernier personnage, barre système et multi-écran reste pertinent.
+
+Les dialogues de fichiers natifs, le focus physique et les périphériques réels ne sont pas validés par les rendus hors écran. Aucun fichier de configuration réel de l'utilisateur n'est volontairement corrompu ou importé pour tester cette livraison.
+
 ## Mise à jour 0.3.0
 
 Compilation Release réussie avec avertissements traités comme erreurs. Rapport : **142 tests réussis, 5 vérifications natives ignorées** (RegisterHotKey, erreur Windows 5 dans l'environnement isolé). Les tests ignorés ne sont pas comptabilisés comme réussis.

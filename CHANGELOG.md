@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0 — 30 novembre 2026
+
+- Paramètres organisés en onglets Général, Raccourcis et Apparence ; option Dofus uniquement visible en tête de Général.
+- Recherche des raccourcis par action, personnage ou combinaison ; ouverture directe du bon onglet depuis un personnage.
+- Recherche sans distinction d'accents ni de casse, dans la liste et les raccourcis.
+- Message sans résultat, effacement de la recherche, Ctrl + F et activation du personnage sélectionné avec Entrée.
+- Export/import XML depuis Outils, validation avant application, résumé avant remplacement et sauvegarde de l'état précédent. L'import ne modifie pas le démarrage Windows ni la position du gestionnaire.
+- Récupération automatique d'une sauvegarde valide si le fichier principal est illisible ou absent ; conservation de l'original et de la copie .bak saine.
+- Refus d'écraser une configuration provenant d'un format futur plus récent.
+- Textes et cadres d'accent éclaircis si nécessaire pour conserver leur contraste, y compris avec une couleur personnalisée sombre.
+- Messages de conflit utilisant les noms lisibles des actions ; avertissement de récupération conservé si les notifications Windows sont indisponibles.
+- Format de configuration 3 inchangé ; comportement du cycle, icônes approuvées et activation souris conservés.
+- Compilation réussie et 168 tests validés ; 5 vérifications natives de raccourcis restent bloquées par l'environnement de test.
+
 ## 0.3.0 — 30 novembre 2026
 
 - Mode optionnel limitant les raccourcis de personnages à Dofus au premier plan, désactivé par défaut.
