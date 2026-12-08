@@ -1,5 +1,24 @@
 # Validation de la livraison
 
+## Mise à jour 0.3.0
+
+Compilation Release réussie avec avertissements traités comme erreurs. Rapport : **142 tests réussis, 5 vérifications natives ignorées** (RegisterHotKey, erreur Windows 5 dans l'environnement isolé). Les tests ignorés ne sont pas comptabilisés comme réussis.
+
+Couverture ajoutée : migration v2 vers v3 sans écraser une combinaison existante ; règles de pause et de contexte ; maintien des raccourcis de reprise ; retour au dernier personnage après activation ou clic manuel, hors jeu, déconnexion et changement de profil ; sérialisation des deux dispositions, rejet des coordonnées invalides et du fichier corrompu, absence de pollution des sauvegardes ; lecture native de la position d'une fenêtre de test cachée.
+
+Un adaptateur Win32 simulé vérifie les enregistrements incrémentaux et leur nettoyage, la conservation de la commande de reprise pendant les transitions, les modificateurs anti-répétition, la suspension complète en édition et le blocage d'un message devenu hors contexte. Le callback souris est aussi testé hors contexte : transmission normale sans action. Ces tests ne remplacent pas un essai des périphériques physiques.
+
+Les cinq interfaces sont rendues hors écran avec des personnages fictifs, puis inspectées. Aucun jeu réel n'est activé par cette procédure. À essayer avec l'exécutable lancé normalement :
+
+1. **Pause** : Ctrl + Alt + P, puis vérifier que les raccourcis de personnages sont libérés et que F9 et Ctrl + Alt + P restent utilisables, même gestionnaire masqué.
+2. **Dofus uniquement** : activer l'option, tester les deux boutons latéraux dans Dofus puis dans un navigateur ; changer plusieurs fois de fenêtre, vérifier aussi Alt + Échap. Le mode est désactivé par défaut.
+3. **Dernier personnage** : visiter A puis B par clic manuel, essayer Ctrl + Alt + Retour arrière deux fois ; tester depuis une autre application, après déconnexion et après changement de profil.
+4. **Barre système** : ouvrir le menu, activer un compte, vérifier l'ordre, le principal, les comptes déconnectés et les statuts actif/pause/hors Dofus. Vérifier aussi le retour au dernier personnage.
+5. **Position** : déplacer/redimensionner les deux vues, maximiser, réduire, masquer, quitter puis relancer. Tester les écrans et les échelles Windows utilisés, puis un débranchement d'écran secondaire. Vérifier aussi le démarrage minimisé.
+6. **Migration** : vérifier les raccourcis personnalisés conservés. Si Ctrl + Alt + P ou Retour arrière était déjà occupé dans l'application, la nouvelle action doit rester non définie.
+
+La voie souris validée par l'utilisateur en v0.1.1 est conservée. L'observation native du premier plan, la libération effective des touches par Windows, les menus de barre système et la restauration multi-écran nécessitent encore ces essais réels.
+
 ## Mise à jour 0.2.2
 
 L’utilisateur a validé la proposition de 19 icônes flat colorées dans des tuiles hexagonales. Une version transparente de production est exportée en PNG individuels. La matrice reste identique : bouclier, patte, pièces, crâne, sablier, dés, plume, épée, arc, feuille, goutte, tonneau, bombe, masque, engrenage, portails, rune, loup et lance.

@@ -50,6 +50,7 @@ namespace DofusWindowManager.UI
             var conflicts = errors();
             details.Text = (!controller.Config.Enabled ? "Raccourcis en pause. " : "") + (conflicts.Count == 0 ? "Aucun conflit d’enregistrement signalé." : String.Join(" ", conflicts)) +
                 "\n" + (controller.LastShortcut ?? "Aucun raccourci reçu.") + "\n" + (controller.Message ?? "");
+            if (controller.Config.OnlyDofus) details.Text += "\nMode Dofus uniquement : clique dans le jeu avant de tester les raccourcis de bascule.";
         }
     }
 }

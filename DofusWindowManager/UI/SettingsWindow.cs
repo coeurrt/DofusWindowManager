@@ -18,8 +18,10 @@ namespace DofusWindowManager.UI
         public bool AlwaysOnTop { get { return top.IsChecked == true; } }
         public bool Compact { get { return compact.IsChecked == true; } }
         public bool NotifyAvailability { get { return notifications.IsChecked == true; } }
+        public bool OnlyDofus { get { return onlyDofus.IsChecked == true; } }
+        public bool RememberWindowPlacement { get { return remember.IsChecked == true; } }
         public string Accent { get { return accent.Text.Trim().ToUpperInvariant(); } }
-        private readonly CheckBox minimized, startup, tray, top, compact, notifications;
+        private readonly CheckBox minimized, startup, tray, top, compact, notifications, onlyDofus, remember;
         private readonly TextBox accent;
         private readonly StackPanel bindingPanel;
         private readonly Configuration config;
@@ -52,6 +54,10 @@ namespace DofusWindowManager.UI
             compact = new CheckBox { Content = "Interface compacte", IsChecked = config.Compact };
             notifications = new CheckBox { Content = "Notifier les connexions et déconnexions", IsChecked = config.NotifyAvailability };
             body.Children.Add(top); body.Children.Add(compact); body.Children.Add(notifications);
+            onlyDofus = new CheckBox { Content = "Raccourcis de bascule uniquement quand Dofus est actif", IsChecked = config.OnlyDofus };
+            remember = new CheckBox { Content = "Mémoriser position, taille et maximisation de l’application", IsChecked = config.RememberWindowPlacement };
+            body.Children.Add(onlyDofus); body.Children.Add(remember);
+            body.Children.Add(new TextBlock { Text = "La pause globale et F9 restent disponibles hors Dofus et pendant une pause. Tous les raccourcis sont suspendus pendant leur modification.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(5, 3, 5, 8), Foreground = (Brush)Application.Current.FindResource("Muted") });
             body.Children.Add(new TextBlock { Text = "Couleur d’accent", Margin = new Thickness(4, 12, 0, 5) });
             accent = new TextBox { Text = config.Accent, MaxLength = 7, Width = 110, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(4) };
             var palette = new WrapPanel();
@@ -62,7 +68,7 @@ namespace DofusWindowManager.UI
                 swatch.Click += delegate { accent.Text = hex; }; palette.Children.Add(swatch);
             }
             body.Children.Add(palette); body.Children.Add(accent);
-            body.Children.Add(new TextBlock { Text = "Raccourcis globaux", FontSize = 20, Margin = new Thickness(0, 24, 0, 6) });
+            body.Children.Add(new TextBlock { Text = "Raccourcis", FontSize = 20, Margin = new Thickness(0, 24, 0, 6) });
             body.Children.Add(new TextBlock { Text = "Une ligne par action. Chaque combinaison se modifie ou s’efface séparément en cliquant dessus. Les raccourcis sont suspendus pendant cette fenêtre.", TextWrapping = TextWrapping.Wrap, Foreground = (Brush)Application.Current.FindResource("Muted"), Margin = new Thickness(0, 0, 0, 14) });
             bindingPanel = new StackPanel(); body.Children.Add(bindingPanel); RenderBindings();
             var add = new Button { Content = "+ Raccourci pour un rang supplémentaire", HorizontalAlignment = HorizontalAlignment.Left };

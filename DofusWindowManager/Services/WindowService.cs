@@ -16,6 +16,7 @@ namespace DofusWindowManager.Services
         private bool disposed;
         private readonly ForegroundActivator activator = new ForegroundActivator(new WindowsForegroundApi());
         public event Action<List<WindowInfo>> Changed;
+        public event Action ForegroundChanged;
         public bool EventsAvailable { get; private set; }
         public WindowService(Dispatcher dispatcher)
         {
@@ -25,7 +26,7 @@ namespace DofusWindowManager.Services
             debounce.Tick += delegate { debounce.Stop(); Refresh(); };
             poll = new DispatcherTimer(DispatcherPriority.Background, dispatcher) { Interval = TimeSpan.FromSeconds(2) };
             poll.Tick += delegate { Refresh(); };
-            hooks.Add(Win32.SetWinEventHook(3, 3, IntPtr.Zero, callback, 0, 0, 2)); // Foreground
+            hooks.Add(Win32.SetWinEventHook(3, 3, IntPtr.Zero, callback, 0, 0, 0)); // Include our own foreground changes for shortcut scope.
             hooks.Add(Win32.SetWinEventHook(0x8000, 0x8002, IntPtr.Zero, callback, 0, 0, 2));
             hooks.Add(Win32.SetWinEventHook(0x800C, 0x800C, IntPtr.Zero, callback, 0, 0, 2)); // Title
             EventsAvailable = hooks.All(h => h != IntPtr.Zero);
@@ -34,7 +35,19 @@ namespace DofusWindowManager.Services
         private void OnEvent(IntPtr h, uint evt, IntPtr window, int obj, int child, uint thread, uint time)
         {
             if (disposed || window == IntPtr.Zero || (evt != 3 && (obj != 0 || child != 0))) return;
+            if (evt == 3)
+            {
+                Action notify = delegate { if (!disposed) { var handler = ForegroundChanged; if (handler != null) handler(); } };
+                if (dispatcher.CheckAccess()) notify(); else dispatcher.BeginInvoke(notify, DispatcherPriority.Send);
+            }
             dispatcher.BeginInvoke(new Action(delegate { if (!disposed && !debounce.IsEnabled) debounce.Start(); }));
+        }
+        public bool IsDofusForeground()
+        {
+            IntPtr window = Win32.GetForegroundWindow(); if (window == IntPtr.Zero) return false;
+            uint pid; Win32.GetWindowThreadProcessId(window, out pid);
+            string name = (Win32.ProcessName(pid) ?? "").Replace(" ", "").Replace("-", "");
+            return name.Equals("Dofus", StringComparison.OrdinalIgnoreCase) || name.Equals("DofusUnity", StringComparison.OrdinalIgnoreCase);
         }
         public void Refresh()
         {

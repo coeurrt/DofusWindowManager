@@ -35,6 +35,12 @@ namespace DofusWindowManager.UI
         private DiagnosticsWindow diagnostic;
         private readonly List<string> notifications = new List<string>();
         private readonly DispatcherTimer notificationTimer;
+        private readonly WindowLayoutStore layout;
+        private readonly DispatcherTimer placementTimer;
+        private bool placementReady, restoringPlacement, scopeSnapshot = true;
+        private System.Drawing.Icon baseTrayIcon, pausedTrayIcon, idleTrayIcon;
+        private Forms.ContextMenuStrip trayMenu;
+        private string trayState;
         public MainWindow() : this(null) { }
         public MainWindow(string dataDirectory)
         {
@@ -53,6 +59,9 @@ namespace DofusWindowManager.UI
                 }
             }
             Controller = new ManagerController(Dispatcher, dataDirectory);
+            layout = new WindowLayoutStore(Controller.Store.DirectoryPath);
+            placementTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(600) };
+            placementTimer.Tick += delegate { placementTimer.Stop(); SavePlacement(); };
             showMessage = Native.Win32.RegisterWindowMessage("DofusWindowManager.Show.v1");
             list = (ListBox)view.FindName("AccountsList"); filtered = CollectionViewSource.GetDefaultView(Controller.Rows);
             filtered.Filter = MatchesSearch; list.ItemsSource = filtered;
@@ -69,13 +78,14 @@ namespace DofusWindowManager.UI
                 if (!Controller.Config.NotifyAvailability) return;
                 notifications.Add(name + (connected ? " connecté" : " déconnecté")); if (!notificationTimer.IsEnabled) notificationTimer.Start();
             };
-            Controller.Updated += Update; Controller.ShowRequested += Restore; Controller.SettingsChanged += ApplyUserState;
+            Controller.Updated += OnControllerUpdated; Controller.ShowRequested += Restore; Controller.SettingsChanged += ApplyUserState;
+            Controller.Windows.ForegroundChanged += delegate { EnsureScope(); Update(); };
             Button("SettingsButton").Click += delegate { EditSettings(null); };
             Button("ProfilesButton").Click += delegate { EditProfiles(); };
             Button("DiagnosticButton").Click += delegate { ShowDiagnostic(); };
             Button("CompactButton").Click += delegate { Controller.Config.Compact = !Controller.Config.Compact; Controller.ApplyChanges(); };
             Button("RefreshButton").Click += delegate { Controller.Windows.Refresh(); };
-            Button("ToggleButton").Click += delegate { Controller.Config.Enabled = !Controller.Config.Enabled; Controller.SaveSoon(); ApplyHotkeys(); };
+            Button("ToggleButton").Click += delegate { Controller.ToggleEnabled(); };
             Button("ActivateButton").Click += delegate
             {
                 if (Selected == null) return;
@@ -123,11 +133,26 @@ namespace DofusWindowManager.UI
             {
                 DarkTitle(this); var source = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle); source.AddHook(OnMessage);
                 hotkeys = new HotkeyService(source, Dispatcher); hotkeys.Invoked += Controller.Execute;
+                hotkeys.ScopeAllowed = CurrentScope;
                 hotkeys.MouseInvoked += delegate(string action) { Controller.Execute(action, true); };
                 CreateTray(); ApplyHotkeys(); Controller.Windows.Refresh();
             };
-            Loaded += delegate { if (Controller.Config.StartMinimized) Hide(); };
-            StateChanged += delegate { if (WindowState == WindowState.Minimized && Controller.Config.MinimizeToTray) Hide(); };
+            Loaded += delegate
+            {
+                if (placementReady) return;
+                restoringPlacement = true;
+                try { if (Controller.Config.RememberWindowPlacement) layout.Restore(new WindowInteropHelper(this).Handle, Controller.Config.Compact); }
+                finally { restoringPlacement = false; placementReady = true; }
+                if (layout.Warning != null) Controller.Notify(layout.Warning);
+                if (Controller.Config.StartMinimized) Hide();
+            };
+            LocationChanged += delegate { QueuePlacement(); };
+            SizeChanged += delegate { QueuePlacement(); };
+            StateChanged += delegate
+            {
+                if (WindowState == WindowState.Minimized && Controller.Config.MinimizeToTray) { SavePlacement(); Hide(); }
+                else QueuePlacement();
+            };
             Closing += OnClosing; ApplyUserState();
         }
         private Button Button(string name) { return (Button)view.FindName(name); }
@@ -159,9 +184,11 @@ namespace DofusWindowManager.UI
         {
             ((TextBlock)view.FindName("CountLabel")).Text = Controller.WindowCount + " fenêtre(s) · " + Controller.Config.ActiveProfile.Order.Count + " dans ce profil";
             ((TextBlock)view.FindName("DetectionLabel")).Text = Controller.PendingCount > 0 ? Controller.PendingCount + " fenêtre(s) à associer" : "Détection automatique active";
-            var toggle = Button("ToggleButton"); toggle.Content = Controller.Config.Enabled ? "Raccourcis actifs" : "En pause";
-            toggle.Background = (Brush)Application.Current.FindResource(Controller.Config.Enabled ? "Accent" : "Surface");
-            toggle.Foreground = Controller.Config.Enabled ? ThemeService.AccentText(Controller.Config.Accent) : Brushes.White;
+            bool active = Controller.Config.Enabled && (!Controller.Config.OnlyDofus || scopeSnapshot);
+            var toggle = Button("ToggleButton"); toggle.Content = !Controller.Config.Enabled ? "En pause" : active ? "Raccourcis actifs" : "Hors Dofus";
+            toggle.Background = (Brush)Application.Current.FindResource(active ? "Accent" : "Surface");
+            toggle.Foreground = active ? ThemeService.AccentText(Controller.Config.Accent) : Brushes.White;
+            toggle.ToolTip = Controller.Config.Enabled ? "Suspendre manuellement les raccourcis" : "Réactiver les raccourcis";
             ((FrameworkElement)view.FindName("EmptyPanel")).Visibility = Controller.Rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             string errors = hotkeys != null && hotkeys.Errors.Count > 0 ? String.Join(" ", hotkeys.Errors) : null;
             ((TextBlock)view.FindName("MessageLabel")).Text = errors ?? Controller.Message ?? "Alt + Échap : suivant · Alt + Maj + Échap : précédent";
@@ -171,26 +198,42 @@ namespace DofusWindowManager.UI
             var combo = (ComboBox)view.FindName("ProfileCombo");
             if (!Object.ReferenceEquals(combo.ItemsSource, Controller.Config.Profiles)) combo.ItemsSource = Controller.Config.Profiles;
             combo.SelectedItem = Controller.Config.ActiveProfile; updatingProfiles = false;
+            UpdateTrayState();
             UpdateButtons();
         }
+        private bool CurrentScope() { return !Controller.Config.OnlyDofus || Controller.Windows.IsDofusForeground(); }
+        private void EnsureScope()
+        {
+            if (hotkeys == null) return;
+            bool scope = CurrentScope(); if (scope == scopeSnapshot) return;
+            scopeSnapshot = scope;
+            hotkeys.Apply(Controller.Config.Shortcuts, Controller.Config.Enabled, editing, scopeSnapshot);
+        }
+        private void OnControllerUpdated() { EnsureScope(); Update(); }
         private void ApplyUserState()
         {
             ThemeService.Apply(Controller.Config); Topmost = Controller.Config.AlwaysOnTop;
             bool compact = Controller.Config.Compact;
             if (compactApplied != compact)
             {
+                if (compactApplied.HasValue) SavePlacement(compactApplied.Value);
+                restoringPlacement = true;
+                if (placementReady) WindowState = WindowState.Normal;
                 Height = compact ? 440 : 770; compactApplied = compact;
                 ((FrameworkElement)view.FindName("BrandPanel")).Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
                 ((FrameworkElement)view.FindName("CaptionLabel")).Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
                 ((FrameworkElement)view.FindName("FooterPanel")).Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
                 ((FrameworkElement)view.FindName("DetectionLabel")).Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
                 Button("CompactButton").Content = compact ? "Vue complète" : "Compact";
+                try { if (placementReady && Controller.Config.RememberWindowPlacement) layout.Restore(new WindowInteropHelper(this).Handle, compact); }
+                finally { restoringPlacement = false; }
             }
-            Controller.RefreshRows(); ApplyHotkeys();
+            Controller.RefreshRows(); ApplyHotkeys(); QueuePlacement();
         }
         private void ApplyHotkeys()
         {
-            if (hotkeys != null) hotkeys.Apply(Controller.Config.Shortcuts, Controller.Config.Enabled && !editing);
+            scopeSnapshot = CurrentScope();
+            if (hotkeys != null) hotkeys.Apply(Controller.Config.Shortcuts, Controller.Config.Enabled, editing, scopeSnapshot);
             Update();
         }
         private void Modal(Action body)
@@ -211,6 +254,7 @@ namespace DofusWindowManager.UI
                 var c = Controller.Config; c.Shortcuts = settings.Bindings; c.StartWithWindows = settings.StartWithWindows;
                 c.StartMinimized = settings.StartMinimized; c.MinimizeToTray = settings.MinimizeToTray;
                 c.AlwaysOnTop = settings.AlwaysOnTop; c.Compact = settings.Compact; c.NotifyAvailability = settings.NotifyAvailability; c.Accent = settings.Accent;
+                c.OnlyDofus = settings.OnlyDofus; c.RememberWindowPlacement = settings.RememberWindowPlacement;
                 Controller.ApplyChanges();
             });
         }
@@ -270,6 +314,7 @@ namespace DofusWindowManager.UI
         {
             var menu = new ContextMenu();
             AddMenu(menu, "Diagnostic guidé", ShowDiagnostic); AddMenu(menu, "Sauvegardes et restauration", RestoreBackup);
+            AddMenu(menu, "Dernier personnage utilisé", delegate { Controller.GoBack(false); });
             AddMenu(menu, "Quitter", Quit); menu.PlacementTarget = Button("ToolsButton"); menu.IsOpen = true;
         }
         private static void AddMenu(ContextMenu menu, string text, Action action)
@@ -277,17 +322,74 @@ namespace DofusWindowManager.UI
         private void CreateTray()
         {
             tray = new Forms.NotifyIcon { Text = "Dofus Window Manager", Visible = true };
-            tray.Icon = System.Drawing.Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location);
-            var menu = new Forms.ContextMenuStrip();
-            menu.Items.Add("Afficher", null, delegate { Dispatcher.BeginInvoke(new Action(Restore)); });
-            menu.Items.Add("Activer / suspendre les raccourcis", null, delegate
-            { Dispatcher.BeginInvoke(new Action(delegate { Controller.Config.Enabled = !Controller.Config.Enabled; Controller.SaveSoon(); ApplyHotkeys(); })); });
-            menu.Items.Add("Quitter", null, delegate { Dispatcher.BeginInvoke(new Action(Quit)); });
-            tray.ContextMenuStrip = menu; tray.DoubleClick += delegate { Dispatcher.BeginInvoke(new Action(Restore)); };
+            baseTrayIcon = System.Drawing.Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location);
+            pausedTrayIcon = MarkedIcon(baseTrayIcon, System.Drawing.Color.FromArgb(255, 180, 75));
+            idleTrayIcon = MarkedIcon(baseTrayIcon, System.Drawing.Color.FromArgb(146, 159, 181));
+            trayMenu = new Forms.ContextMenuStrip();
+            trayMenu.Opening += delegate { BuildTrayMenu(); };
+            tray.ContextMenuStrip = trayMenu; tray.DoubleClick += delegate { Dispatcher.BeginInvoke(new Action(Restore)); };
+            UpdateTrayState();
+        }
+        private static System.Drawing.Icon MarkedIcon(System.Drawing.Icon source, System.Drawing.Color color)
+        {
+            using (var bitmap = source.ToBitmap())
+            using (var graphics = System.Drawing.Graphics.FromImage(bitmap))
+            using (var brush = new System.Drawing.SolidBrush(color))
+            using (var pen = new System.Drawing.Pen(System.Drawing.Color.FromArgb(16, 21, 30), 1))
+            {
+                graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                int side = Math.Max(6, bitmap.Width / 3), x = bitmap.Width - side - 1, y = bitmap.Height - side - 1;
+                graphics.FillEllipse(brush, x, y, side, side); graphics.DrawEllipse(pen, x, y, side, side);
+                IntPtr icon = bitmap.GetHicon();
+                try { using (var temporary = System.Drawing.Icon.FromHandle(icon)) return (System.Drawing.Icon)temporary.Clone(); }
+                finally { Native.Win32.DestroyIcon(icon); }
+            }
+        }
+        private void UpdateTrayState()
+        {
+            if (tray == null) return;
+            string state = !Controller.Config.Enabled ? "En pause" : Controller.Config.OnlyDofus && !scopeSnapshot ? "Hors Dofus" : "Actif";
+            if (trayState == state) return; trayState = state;
+            tray.Icon = !Controller.Config.Enabled ? pausedTrayIcon : state == "Hors Dofus" ? idleTrayIcon : baseTrayIcon;
+            tray.Text = "Dofus Window Manager · " + state;
+        }
+        private void BuildTrayMenu()
+        {
+            while (trayMenu.Items.Count > 0) { var item = trayMenu.Items[0]; trayMenu.Items.RemoveAt(0); item.Dispose(); }
+            trayMenu.Items.Add("Afficher", null, delegate { Dispatcher.BeginInvoke(new Action(Restore)); });
+            var characters = new Forms.ToolStripMenuItem("Personnages · " + Controller.Config.ActiveProfile.Name);
+            foreach (var row in Controller.Rows.Where(r => r.Persistent))
+            {
+                string id = row.Id;
+                var item = new Forms.ToolStripMenuItem(row.Name + (row.IsMain ? " ★" : "") + (!row.Online ? " · déconnecté" : ""));
+                item.Enabled = row.Online && !editing; item.Checked = row.IsForeground;
+                item.Click += delegate { Dispatcher.BeginInvoke(new Action(delegate { Controller.Activate(id, true, true); })); };
+                characters.DropDownItems.Add(item);
+            }
+            characters.Enabled = characters.DropDownItems.Count > 0; trayMenu.Items.Add(characters);
+            var back = trayMenu.Items.Add("Dernier personnage utilisé", null, delegate { Dispatcher.BeginInvoke(new Action(delegate { Controller.GoBack(true); })); });
+            back.Enabled = !editing;
+            trayMenu.Items.Add(new Forms.ToolStripSeparator());
+            var pause = trayMenu.Items.Add(Controller.Config.Enabled ? "Suspendre les raccourcis" : "Réactiver les raccourcis", null, delegate { Dispatcher.BeginInvoke(new Action(Controller.ToggleEnabled)); });
+            pause.Enabled = !editing;
+            var quit = trayMenu.Items.Add("Quitter", null, delegate { Dispatcher.BeginInvoke(new Action(Quit)); }); quit.Enabled = !editing;
+        }
+        private void QueuePlacement()
+        {
+            if (!placementReady || restoringPlacement || !IsVisible || WindowState == WindowState.Minimized || !Controller.Config.RememberWindowPlacement) return;
+            placementTimer.Stop(); placementTimer.Start();
+        }
+        private void SavePlacement(bool? compact = null)
+        {
+            if (!placementReady || restoringPlacement || !IsVisible || !Controller.Config.RememberWindowPlacement) return;
+            try { layout.Remember(compact ?? Controller.Config.Compact, WindowLayoutStore.Capture(new WindowInteropHelper(this).Handle)); }
+            catch (Exception ex) { Controller.Store.Log(ex); Controller.Notify("Position non sauvegardée : " + ex.Message); }
         }
         public void Restore()
         {
-            Show(); WindowState = WindowState.Normal; Activate();
+            Show();
+            if (WindowState == WindowState.Minimized) WindowState = layout.Get(Controller.Config.Compact) != null && layout.Get(Controller.Config.Compact).Maximized ? WindowState.Maximized : WindowState.Normal;
+            Activate();
             if (editing && OwnedWindows.Count > 0) OwnedWindows[OwnedWindows.Count - 1].Activate();
         }
         private IntPtr OnMessage(IntPtr h, int msg, IntPtr w, IntPtr l, ref bool handled)
@@ -297,9 +399,12 @@ namespace DofusWindowManager.UI
         public void Quit() { if (editing) return; quitting = true; Close(); }
         private void OnClosing(object sender, CancelEventArgs e)
         {
+            SavePlacement(); placementTimer.Stop();
             if (!quitting) { e.Cancel = true; Hide(); return; }
             notificationTimer.Stop(); if (hotkeys != null) hotkeys.Dispose(); Controller.Dispose();
-            if (tray != null) { var icon = tray.Icon; tray.Visible = false; tray.Dispose(); if (icon != null) icon.Dispose(); }
+            if (tray != null) { tray.Visible = false; tray.Dispose(); }
+            if (trayMenu != null) trayMenu.Dispose();
+            foreach (var icon in new[] { baseTrayIcon, pausedTrayIcon, idleTrayIcon }.Where(i => i != null).Distinct()) icon.Dispose();
             Application.Current.Shutdown();
         }
         [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);

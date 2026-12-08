@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0 — 30 novembre 2026
+
+- Mode optionnel limitant les raccourcis de personnages à Dofus au premier plan, désactivé par défaut.
+- Pause/réactivation globale avec Ctrl + Alt + P ; F9 et la commande de reprise restent disponibles en pause et hors de Dofus.
+- Retour au dernier personnage utilisé avec Ctrl + Alt + Retour arrière, indépendant du cycle d'origine et limité au profil actif.
+- Migration du format de configuration en version 3 ; nouvelles combinaisons laissées libres si elles sont déjà utilisées.
+- Conservation des enregistrements clavier inchangés lors des changements de contexte ; anti-répétition pour afficher, pause et retour au dernier personnage.
+- Mémorisation de la position, de la taille et de la maximisation du gestionnaire, séparée pour les vues normale et compacte, sans remplir l'historique des réglages.
+- Menu de barre système donnant accès aux personnages du profil, au retour et à la pause ; indicateurs de pause et de contexte.
+- Conservation des icônes de classes validées et de la voie d'activation souris.
+- 142 tests réussis ; 5 vérifications natives ignorées car RegisterHotKey est refusé dans l'environnement de test. Validation réelle des nouveaux raccourcis et de la géométrie à effectuer sur le PC.
+
 ## 0.2.2 — 30 novembre 2026
 
 - Remplacement des symboles Ankama par les 19 créations personnalisées flat colorées validées par l’utilisateur.

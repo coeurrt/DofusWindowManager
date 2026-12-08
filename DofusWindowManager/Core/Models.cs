@@ -77,6 +77,8 @@ namespace DofusWindowManager.Core
         [DataMember] public bool AlwaysOnTop { get; set; }
         [DataMember] public string Accent { get; set; }
         [DataMember] public bool NotifyAvailability { get; set; }
+        [DataMember] public bool OnlyDofus { get; set; }
+        [DataMember] public bool RememberWindowPlacement { get; set; }
         public TeamProfile ActiveProfile { get { return Profiles.Single(p => p.Id == ActiveProfileId); } }
 
         public static Configuration Create(uint squaredKey)
@@ -106,6 +108,19 @@ namespace DofusWindowManager.Core
                 Profiles = new List<TeamProfile> { initial }; ActiveProfileId = initial.Id;
                 Associations = new List<WindowAssociation>(); Accent = "#B5EE7C"; NotifyAvailability = true; SchemaVersion = 2;
             }
+            if (SchemaVersion == 2)
+            {
+                AddAction("toggle", 80, 3); // Ctrl + Alt + P, unless occupied in the user's settings.
+                AddAction("back", 8, 3); // Ctrl + Alt + Backspace.
+                RememberWindowPlacement = true; OnlyDofus = false; SchemaVersion = 3;
+            }
+        }
+        private void AddAction(string action, uint key, uint modifiers)
+        {
+            if (Shortcuts.Any(s => s.Action == action)) return;
+            var added = new Shortcut { Action = action, Key = key, Modifiers = modifiers };
+            if (Shortcuts.Any(s => !s.IsEmpty && s.Signature == added.Signature)) { added.Key = 0; added.Modifiers = 0; }
+            Shortcuts.Add(added);
         }
         public void IncludeDetectedAccounts()
         {
@@ -124,7 +139,7 @@ namespace DofusWindowManager.Core
         public void Validate()
         {
             Upgrade();
-            if (SchemaVersion != 2 || Accounts == null || Shortcuts == null || Profiles == null || Profiles.Count == 0 ||
+            if (SchemaVersion != 3 || Accounts == null || Shortcuts == null || Profiles == null || Profiles.Count == 0 ||
                 Associations == null || !ValidColor(Accent))
                 throw new SerializationException("Format de configuration inconnu.");
             if (Accounts.Any(a => a == null || String.IsNullOrWhiteSpace(a.Id) || String.IsNullOrWhiteSpace(a.Name)) ||
@@ -148,7 +163,7 @@ namespace DofusWindowManager.Core
             {
                 int slot;
                 bool valid = s != null && (s.Action == "next" || s.Action == "previous" || s.Action == "main" ||
-                    s.Action == "set-main" || s.Action == "show" ||
+                    s.Action == "set-main" || s.Action == "show" || s.Action == "toggle" || s.Action == "back" ||
                     (s.Action != null && s.Action.StartsWith("account:") && Accounts.Any(a => "account:" + a.Id == s.Action)) ||
                     (s.Action != null && s.Action.StartsWith("slot:") && Int32.TryParse(s.Action.Substring(5), out slot) && slot > 0));
                 if (!valid || s.Modifiers > 15 || s.Key > 254 || s.Mouse < 0 || s.Mouse > 2 || (s.Mouse != 0 && s.Key != 0))
@@ -218,6 +233,30 @@ namespace DofusWindowManager.Core
                 if (online.Contains(all[index])) { current = all[index]; return current; }
             }
             return null;
+        }
+    }
+
+    public static class HotkeyPolicy
+    {
+        public static bool AlwaysGlobal(string action) { return action == "toggle" || action == "show"; }
+        public static bool Allows(string action, bool enabled, bool suspended, bool inScope)
+        { return !suspended && (AlwaysGlobal(action) || (enabled && inScope)); }
+    }
+
+    public sealed class VisitHistory
+    {
+        public string Current { get; private set; }
+        public string Previous { get; private set; }
+        public bool Observe(string id)
+        {
+            if (String.IsNullOrEmpty(id) || id == Current) return false;
+            Previous = Current; Current = id; return true;
+        }
+        public void Reset() { Current = null; Previous = null; }
+        public string Target(string active, ISet<string> available)
+        {
+            var candidates = active == Current ? new[] { Previous, Current } : new[] { Current, Previous };
+            return candidates.FirstOrDefault(id => id != null && id != active && available.Contains(id));
         }
     }
 }

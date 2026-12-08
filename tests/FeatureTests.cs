@@ -34,7 +34,7 @@ internal static partial class Tests
         var migrationStore = new SettingsStore(Path.Combine(root, "migration")); Directory.CreateDirectory(migrationStore.DirectoryPath);
         using (var file = File.Create(migrationStore.FilePath)) new DataContractSerializer(typeof(Configuration)).WriteObject(file, legacy);
         var migrated = migrationStore.Load(0xDE);
-        Check(migrated.SchemaVersion == 2 && migrated.ActiveProfile.Order.SequenceEqual(new[] { "old-b", "old-a" }), "v1 migration preserves order");
+        Check(migrated.SchemaVersion == 3 && migrated.ActiveProfile.Order.SequenceEqual(new[] { "old-b", "old-a" }), "v1 migration preserves order");
         Check(migrated.ActiveProfile.MainId == "old-a" && migrated.Shortcuts[0].Key == 119 && !migrated.Enabled, "v1 migration preserves main and custom keys");
         Check(migrated.Accent == "#B5EE7C" && migrated.Profiles.Count == 1, "v1 migration creates default profile and theme");
         var duplicate = migrated.ActiveProfile.Duplicate(); duplicate.Order.Reverse();
@@ -163,6 +163,7 @@ internal static partial class Tests
             ApplySnapshot(manager, sameNames);
             Check(manager.PendingCount == 2 && manager.Rows.Where(r => r.Persistent).All(r => !r.Online), "identical persisted titles never guessed after restart");
         }
+        ConvenienceTests(root);
         RenderPreview(root);
     }
     private static void RenderPreview(string root)

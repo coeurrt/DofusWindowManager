@@ -93,7 +93,7 @@ internal static partial class Tests
             Check(new CycleCursor().Move(all, new HashSet<string>(), 1, 0) == null, "all offline");
 
             var cfg = Configuration.Create(0xDE);
-            Check(cfg.Shortcuts.Count == 11 && cfg.Shortcuts.Count(s => s.Mouse != 0) == 2, "all original bindings");
+            Check(cfg.Shortcuts.Count == 13 && cfg.Shortcuts.Count(s => s.Mouse != 0) == 2, "original bindings preserved with pause and last-character actions");
             cfg.Validate();
             cfg.Shortcuts.Add(new Shortcut { Action = "main", Key = 27, Modifiers = 1 });
             Check(Configuration.FindConflict(cfg.Shortcuts) != null, "duplicate shortcut detected");
@@ -218,6 +218,11 @@ internal static partial class Tests
                 try
                 {
                     Marshal.StructureToPtr(new MousePacket { Data = 1u << 16 }, packet, false);
+                    mouseService.ScopeAllowed = delegate { return false; };
+                    var outside = (IntPtr)callback.Invoke(mouseService, new object[] { 0, new IntPtr(0x20B), packet });
+                    FlushDispatcher();
+                    Check(outside == IntPtr.Zero && mouseActions == 0, "outside-game mouse button passes through without action");
+                    mouseService.ScopeAllowed = delegate { return true; };
                     var consumed = (IntPtr)callback.Invoke(mouseService, new object[] { 0, new IntPtr(0x20B), packet });
                     FlushDispatcher();
                     Check(consumed == new IntPtr(1) && mouseActions == 1 && keyboardActions == 0, "mouse callback preserves mouse origin off UI input path");

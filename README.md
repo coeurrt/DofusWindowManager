@@ -1,4 +1,4 @@
-# Dofus Window Manager — v0.2.2
+# Dofus Window Manager — v0.3.0
 
 Application Windows personnelle C# / WPF pour gérer les fenêtres Dofus Unity. Aucun AutoHotkey, aucune dépendance NuGet, aucune lecture de mémoire de jeu et aucune action en jeu.
 
@@ -7,8 +7,8 @@ Application Windows personnelle C# / WPF pour gérer les fenêtres Dofus Unity. 
 1. Quitter l’ancienne version depuis son bouton **Quitter** ou son icône de barre système.
 2. Extraire l’archive dans un dossier permanent.
 3. Lancer **app/DofusWindowManager.exe** normalement, sans administrateur. Garder son fichier .exe.config à côté.
-4. Les réglages de la v0.1.x sont repris automatiquement : ordre, principal et raccourcis deviennent le profil **Tous les personnages**.
-5. Garder un exemplaire de l’ancienne archive si vous souhaitez revenir à une ancienne version. Une ancienne version ne sait pas lire le nouveau format de configuration ; restaurer également une sauvegarde v0.1.x dans ce cas.
+4. Les réglages des versions précédentes sont repris automatiquement. Depuis la v0.1.x, ordre, principal et raccourcis deviennent le profil **Tous les personnages**. Depuis la v0.2.x, les profils et raccourcis personnalisés sont conservés.
+5. Garder un exemplaire de l'ancienne archive si vous souhaitez revenir à une ancienne version. Le format de configuration passe en version 3 ; restaurer également une sauvegarde compatible avec l'ancienne application dans ce cas.
 
 Le runtime cible est .NET Framework 4.8, compatible avec 4.8.1. Il est inclus dans Windows 11 : aucun SDK ni runtime supplémentaire n’est requis sur une installation Windows 11 standard. [Documentation Microsoft](https://learn.microsoft.com/fr-fr/dotnet/framework/install/on-windows-and-server).
 
@@ -51,11 +51,21 @@ Une ligne par action, avec toutes ses combinaisons côte à côte. Cliquer une c
 | Définir le principal depuis Dofus | Ctrl + Alt + ² |
 | Placer le personnage actif au rang 1 à 4 du profil | Ctrl + Alt + touches 1 à 4 de la rangée supérieure |
 | Afficher le gestionnaire | F9 |
+| Suspendre / réactiver les raccourcis | Ctrl + Alt + P |
+| Dernier personnage utilisé | Ctrl + Alt + Retour arrière |
 | Accès direct par personnage | À définir |
 
 Sur AZERTY français, les touches 1 à 4 correspondent à & é " '. Le bouton permettant d’ajouter un rang supplémentaire reste disponible. **Rétablir les raccourcis par défaut** remet uniquement les raccourcis à zéro ; profils, ordre, principaux et apparence sont conservés. Les combinaisons sont stockées sous forme de codes de touches Windows ; les recapturer après un changement de disposition clavier si nécessaire.
 
 Les doublons internes sont refusés lors de l’enregistrement. Les raccourcis occupés ou refusés par Windows sont signalés. Les raccourcis sont suspendus pendant les fenêtres de modification, mais restent actifs dans le diagnostic guidé. Échap seul annule une capture. F12 est réservé et n’est pas proposé.
+
+À la mise à jour, les deux nouveaux raccourcis ne sont attribués que si leur combinaison n'est pas déjà utilisée dans la configuration. Sinon, l'action est ajoutée avec **Non défini**, à personnaliser dans Paramètres. Aucun ancien raccourci n'est remplacé.
+
+La pause suspend les raccourcis de gestion des personnages. **Afficher l'application** et **Suspendre / réactiver** restent disponibles pour retrouver le gestionnaire et sortir de pause, sauf pendant une fenêtre de modification. Le bouton de la fenêtre et le menu de barre système permettent aussi de reprendre.
+
+Dans **Paramètres**, **Activer les raccourcis de personnages uniquement quand Dofus est au premier plan** est désactivé par défaut. L'activer libère les raccourcis de personnages hors de Dofus ; les boutons latéraux retrouvent leur usage dans les autres applications. F9 et la pause restent globaux. Les notifications de premier plan mettent à jour les enregistrements clavier ; une vérification au déclenchement bloque aussi les actions devenues hors contexte. Le contrôle périodique de deux secondes reste un secours si une notification Windows manque.
+
+**Dernier personnage utilisé** revient au dernier autre personnage connecté du profil actif, y compris après un clic manuel entre deux fenêtres de jeu. Depuis une autre application, il retrouve le personnage le plus récemment utilisé ; deux utilisations successives dans Dofus alternent entre les deux derniers. Cet historique est indépendant du curseur du cycle et repart à zéro au changement de profil ou au redémarrage. Les entrées déconnectées sont ignorées. L'action existe aussi dans Outils et dans le menu de barre système.
 
 Le cycle conserve le comportement du script : délai partagé de 120 ms, retour au début/à la fin, curseur inchangé après un clic manuel dans Dofus. Revenir au principal ou activer directement un personnage recale ce curseur. Les personnages déconnectés et ceux exclus du cycle sont ignorés.
 
@@ -85,6 +95,8 @@ Configuration locale :
 
 L’écriture est atomique. Le fichier settings.xml.bak est conservé et les **10 dernières configurations modifiées** sont archivées dans backups. Une sauvegarde identique n’ajoute pas de révision.
 
+La position, la taille et l'état maximisé du gestionnaire sont mémorisés séparément pour les vues normale et compacte dans **window-state.xml**, dans le même dossier. Cette option est activée par défaut et peut être désactivée dans Paramètres. Ces écritures ne remplissent pas l'historique des dix configurations. Les positions devenues entièrement hors écran sont réajustées par Windows à la restauration. Seule la fenêtre du gestionnaire est concernée.
+
 Dans **Outils → Sauvegardes et restauration**, choisir une révision et appliquer. La restauration valide son contenu et sauvegarde l’état actuel avant de le remplacer. Elle comprend profils, raccourcis et apparence. L’option de démarrage Windows reste synchronisée avec l’entrée réellement présente dans la session Windows.
 
 Un fichier illisible est conservé sous un nom .invalid-date avant le retour aux paramètres par défaut. Les erreurs sont dans errors.log.
@@ -107,6 +119,8 @@ Le diagnostic reste ouvert sans suspendre les raccourcis. Cliquer dans Dofus pou
 
 La croix masque le logiciel. **Quitter**, dans la fenêtre, le menu Outils ou l’icône de barre système, l’arrête réellement. Un second lancement réaffiche l’instance existante.
 
+Un clic droit sur l'icône propose les personnages du profil actif, dans leur ordre, avec le principal marqué d'une étoile et les comptes déconnectés grisés. Une sélection active explicitement le personnage, même si les raccourcis sont en pause. Le menu permet aussi de revenir au dernier personnage et de suspendre/réactiver les raccourcis. Un point orange indique la pause ; un point gris indique que le mode Dofus uniquement attend une fenêtre de jeu. Le survol donne le statut en texte.
+
 **Lancer avec Windows** écrit uniquement dans la clé Run de l’utilisateur courant. Après déplacement du dossier de l’application, désactiver puis réactiver cette option pour actualiser le chemin. **Démarrer dans la barre système** masque la fenêtre au lancement ; l’option de réduction contrôle le bouton Réduire.
 
 ## Compiler et tester
@@ -118,8 +132,8 @@ Dans le dossier source, avec PowerShell :
 
 Les scripts utilisent le compilateur C# et les assemblages WPF Windows, sans téléchargement. Pour un dossier de sortie différent :
 
-    .\build.ps1 -OutputDirectory .\artifacts\release-0.2.2
-    .\test.ps1 -AppDirectory .\artifacts\release-0.2.2
+    .\build.ps1 -OutputDirectory .\artifacts\release-0.3.0
+    .\test.ps1 -AppDirectory .\artifacts\release-0.3.0
 
 Alternative : DofusWindowManager.sln dans Visual Studio, développement de bureau .NET et outils de ciblage .NET Framework 4.8. Le XAML et le logo sont des ressources embarquées. tools/MakeIcon.ps1 convertit le logo fourni en ICO multi-résolution ; aucune génération d’image ni accès réseau n’est nécessaire pour compiler.
 

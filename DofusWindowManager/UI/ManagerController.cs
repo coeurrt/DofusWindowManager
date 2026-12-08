@@ -42,6 +42,7 @@ namespace DofusWindowManager.UI
         public readonly SettingsStore Store;
         public readonly WindowService Windows;
         private readonly CycleCursor cursor = new CycleCursor();
+        private readonly VisitHistory history = new VisitHistory();
         private readonly Stopwatch clock = Stopwatch.StartNew();
         private readonly Dictionary<string, WindowInfo> online = new Dictionary<string, WindowInfo>();
         private readonly Dictionary<string, WindowInfo> sessionLinks = new Dictionary<string, WindowInfo>();
@@ -71,6 +72,7 @@ namespace DofusWindowManager.UI
             saveTimer = new DispatcherTimer(DispatcherPriority.Background, dispatcher) { Interval = TimeSpan.FromMilliseconds(400) };
             saveTimer.Tick += delegate { saveTimer.Stop(); SaveNow(); };
             Windows = new WindowService(dispatcher); Windows.Changed += Reconcile;
+            Windows.ForegroundChanged += ObserveForeground;
             if (!Windows.EventsAvailable) Message = "Notifications Windows indisponibles : détection toutes les 2 secondes.";
         }
         public void Notify(string text) { Message = text; RaiseUpdated(); }
@@ -156,7 +158,13 @@ namespace DofusWindowManager.UI
                     { var a = Config.Accounts.FirstOrDefault(x => x.Id == id); if (a != null) handler(a.DisplayName, false); }
                 }
             }
-            if (!suppressNotifications) scanned = true; RaiseUpdated();
+            if (!suppressNotifications) scanned = true;
+            ObserveForeground(); RaiseUpdated();
+        }
+        public void ObserveForeground()
+        {
+            string active = Active();
+            if (active != null && Config.ActiveProfile.Order.Contains(active) && history.Observe(active)) RaiseUpdated();
         }
         private void RaiseUpdated() { var handler = Updated; if (handler != null) handler(); }
         public void RefreshRows()
@@ -171,14 +179,26 @@ namespace DofusWindowManager.UI
         public void SwitchProfile(string id)
         {
             if (!Config.Profiles.Any(p => p.Id == id)) return;
-            Config.ActiveProfileId = id; Config.MainId = Config.ActiveProfile.MainId; cursor.Reset(); ApplyChanges();
+            Config.ActiveProfileId = id; Config.MainId = Config.ActiveProfile.MainId; cursor.Reset(); history.Reset(); ApplyChanges();
         }
         public void ReplaceProfiles(List<TeamProfile> profiles, string selected)
-        { Config.Profiles = profiles; Config.ActiveProfileId = selected; Config.MainId = Config.ActiveProfile.MainId; cursor.Reset(); ApplyChanges(); }
+        { Config.Profiles = profiles; Config.ActiveProfileId = selected; Config.MainId = Config.ActiveProfile.MainId; cursor.Reset(); history.Reset(); ApplyChanges(); }
         public void Restore(string backup)
         {
             saveTimer.Stop(); Config = Store.Restore(backup); Config.StartWithWindows = StartupService.IsEnabled();
-            sessionLinks.Clear(); cursor.Reset(); ApplyChanges(); Notify("Sauvegarde restaurée.");
+            sessionLinks.Clear(); cursor.Reset(); history.Reset(); ApplyChanges(); Notify("Sauvegarde restaurée.");
+        }
+        public void ToggleEnabled()
+        {
+            Config.Enabled = !Config.Enabled; ApplyChanges();
+            Notify(Config.Enabled ? "Raccourcis réactivés." : "Raccourcis suspendus. Le raccourci de pause et F9 restent disponibles.");
+        }
+        public void GoBack(bool fromMouse)
+        {
+            string active = Active(); if (active != null && Config.ActiveProfile.Order.Contains(active)) history.Observe(active);
+            var available = new HashSet<string>(online.Keys.Where(id => Config.ActiveProfile.Order.Contains(id)));
+            string target = history.Target(active, available);
+            if (target != null) Activate(target, true, fromMouse); else Notify("Aucun autre personnage récent disponible dans ce profil.");
         }
         public void Execute(string action) { Execute(action, false); }
         public void Execute(string action, bool fromMouse)
@@ -186,7 +206,12 @@ namespace DofusWindowManager.UI
             if (fromMouse) MouseEvents++; else KeyboardEvents++;
             LastShortcut = DateTime.Now.ToString("HH:mm:ss") + " · " + (fromMouse ? "Souris" : "Clavier") + " : " + ShortcutLabel.ActionName(action, Config);
             RaiseUpdated();
+            if (action == "toggle") { ToggleEnabled(); return; }
             if (action == "show") { var h = ShowRequested; if (h != null) h(); return; }
+            if (action == "back")
+            {
+                GoBack(fromMouse); return;
+            }
             if (action == "next" || action == "previous")
             {
                 var available = new HashSet<string>(online.Keys.Where(id => !Config.ActiveProfile.ExcludedIds.Contains(id)));
@@ -216,8 +241,14 @@ namespace DofusWindowManager.UI
             WindowInfo info;
             if (!online.TryGetValue(id, out info)) { Notify("Personnage indisponible ou titre ambigu."); return; }
             if (synchronize) cursor.Synchronize(id);
+            string before = Active();
             ActivationAttempts++; LastActivationTarget = Config.Accounts.Single(a => a.Id == id).DisplayName;
             LastActivationSucceeded = Windows.Activate(info, fromMouse);
+            if (LastActivationSucceeded == true)
+            {
+                if (before != null && Config.ActiveProfile.Order.Contains(before)) history.Observe(before);
+                if (Config.ActiveProfile.Order.Contains(id)) history.Observe(id);
+            }
             Notify(LastActivationSucceeded == true ? "Fenêtre activée : " + Config.Accounts.Single(a => a.Id == id).DisplayName + "." :
                 "Raccourci reçu, mais Windows n’a pas activé la fenêtre. Vérifie que Dofus et le gestionnaire sont lancés normalement.");
         }
