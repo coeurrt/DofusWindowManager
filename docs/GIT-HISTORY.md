@@ -18,4 +18,5 @@ Les dates de commit correspondent a la reconstruction. Elles ne representent pas
 
 Pour completer les versions manquantes avant la premiere publication, placer tous les ZIP originaux dans un dossier et relancer `tools/reconstruct-history.py --archives CHEMIN_DES_ZIP --destination NOUVEAU_DOSSIER` avec Python 3 et Git. Le script exige une destination nouvelle et refuse par defaut toute archive manquante.
 
-Le depot GitHub distant n'est pas encore cree. Ne jamais remplacer par force un historique deja partage sans coordination.
+Le depot GitHub distant est https://github.com/coeurrt/DofusWindowManager. Ne jamais remplacer par force un historique deja partage sans coordination.
+
