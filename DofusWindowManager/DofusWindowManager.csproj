@@ -18,6 +18,7 @@
     <Compile Include="Core\*.cs"/><Compile Include="Native\*.cs"/><Compile Include="Services\*.cs"/><Compile Include="UI\*.cs"/>
     <EmbeddedResource Include="Views\Theme.xaml"><LogicalName>Theme.xaml</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="Views\MainView.xaml"><LogicalName>MainView.xaml</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="Assets\logo.png"><LogicalName>Logo.png</LogicalName></EmbeddedResource>
     <None Include="app.manifest"/><None Include="DofusWindowManager.exe.config"/>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets"/>

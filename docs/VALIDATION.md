@@ -1,5 +1,15 @@
 # Validation de la livraison
 
+## Mise à jour 0.2.0
+
+Compilation vérifiée avec avertissements traités comme erreurs. Le rapport joint contient les résultats exécutés, sans comptabiliser les vérifications natives ignorées comme réussies.
+
+Couverture ajoutée : migration d’une configuration v1, ordre/principal/raccourcis conservés, duplication indépendante des profils, nombre libre de combinaisons et conflits, remise à zéro des raccourcis seuls, historique borné à dix sauvegardes, restauration et préservation de l’état remplacé, exclusion réversible, alias/couleurs, badges, recherche, premier scan sans notifications massives, connexion/déconnexion, associations inconnues et homonymes, vérification des métadonnées et absence de choix arbitraire après redémarrage.
+
+Les interfaces principale, compacte, paramètres, profils et diagnostic sont rendues hors écran avec des données fictives pour inspecter l’agencement. Le logo est chargé depuis la ressource compilée. Ces rendus ne prouvent pas le comportement natif sur le bureau.
+
+À vérifier sur le PC avec Dofus : création et duplication d’une vraie team ; ordre et principal après changement de profil ; ajout/modification/effacement d’une combinaison ; exclusion puis réintégration ; mode compact et toujours au premier plan sur les écrans utilisés ; association visuelle des fenêtres réelles ; notifications Windows ; diagnostic avec Dofus au premier plan ; restauration choisie par l’utilisateur. La voie d’activation souris précédemment validée est conservée.
+
 ## Mise à jour 0.1.2
 
 Le fonctionnement des boutons souris de la v0.1.1 a été confirmé par l’utilisateur dans Dofus. La v0.1.2 conserve cette activation et modifie uniquement l’affichage des raccourcis : une ligne par action, combinaisons modifiables séparément.

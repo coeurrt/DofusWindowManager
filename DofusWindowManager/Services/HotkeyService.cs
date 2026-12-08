@@ -120,7 +120,7 @@ namespace DofusWindowManager.Services
             }
             if (action.StartsWith("slot:")) return "Placer le personnage actif au rang " + action.Substring(5);
             var account = c.Accounts.FirstOrDefault(a => "account:" + a.Id == action);
-            return "Aller à " + (account == null ? "un personnage" : account.Name);
+            return "Aller à " + (account == null ? "un personnage" : account.DisplayName);
         }
     }
 }

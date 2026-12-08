@@ -9,7 +9,8 @@ $refs = @('System.dll','System.Core.dll','System.Xml.dll','System.Runtime.Serial
 $refs += @('WindowsBase.dll','PresentationCore.dll','PresentationFramework.dll') | ForEach-Object { '/reference:' + (Join-Path (Join-Path $framework 'WPF') $_) }
 $refs += '/reference:' + $appPath
 $testExe = Join-Path $testDirectory 'Dofus.exe'
-& (Join-Path $framework 'csc.exe') /nologo /target:exe /codepage:65001 /warnaserror+ ('/out:' + $testExe) @refs (Join-Path $PSScriptRoot 'tests\Tests.cs')
+$testSources = Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'tests') -Filter '*.cs' | ForEach-Object { $_.FullName }
+& (Join-Path $framework 'csc.exe') /nologo /target:exe /codepage:65001 /warnaserror+ ('/out:' + $testExe) @refs @testSources
 if ($LASTEXITCODE -ne 0) { throw 'Compilation des tests échouée.' }
 $profile = Join-Path $testDirectory ('run-' + [Guid]::NewGuid().ToString('N'))
 & $testExe $profile | Tee-Object -FilePath (Join-Path $testDirectory 'results.txt')

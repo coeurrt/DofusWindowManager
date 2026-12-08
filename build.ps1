@@ -7,6 +7,9 @@ if (-not (Test-Path -LiteralPath $compiler)) { throw 'Compilateur .NET Framework
 New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
 $output = (Resolve-Path -LiteralPath $OutputDirectory).Path
 $iconPath = Join-Path $sourceRoot 'Assets\app.ico'
+if (Test-Path -LiteralPath (Join-Path $sourceRoot 'Assets\logo.png')) {
+    & (Join-Path $PSScriptRoot 'tools\MakeIcon.ps1') -Png (Join-Path $sourceRoot 'Assets\logo.png') -Ico $iconPath
+}
 if (-not (Test-Path -LiteralPath $iconPath)) {
     New-Item -ItemType Directory -Force -Path (Split-Path $iconPath) | Out-Null
     Add-Type -AssemblyName System.Drawing
@@ -30,6 +33,7 @@ $compilerArgs = @('/nologo','/target:winexe','/platform:anycpu','/optimize+','/w
     ('/out:' + (Join-Path $output 'DofusWindowManager.exe')),('/win32manifest:' + (Join-Path $sourceRoot 'app.manifest')),
     ('/win32icon:' + $iconPath),('/resource:' + (Join-Path $sourceRoot 'Views\Theme.xaml') + ',Theme.xaml'),
     ('/resource:' + (Join-Path $sourceRoot 'Views\MainView.xaml') + ',MainView.xaml'))
+$compilerArgs += '/resource:' + (Join-Path $sourceRoot 'Assets\logo.png') + ',Logo.png'
 & $compiler @compilerArgs @references @files
 if ($LASTEXITCODE -ne 0) { throw 'Compilation échouée.' }
 Copy-Item -LiteralPath (Join-Path $sourceRoot 'DofusWindowManager.exe.config') -Destination $output -Force

@@ -11,6 +11,39 @@ namespace DofusWindowManager.Core
     {
         [DataMember] public string Id { get; set; }
         [DataMember] public string Name { get; set; }
+        [DataMember] public string Alias { get; set; }
+        [DataMember] public string Color { get; set; }
+        [DataMember] public string LastClass { get; set; }
+        public string DisplayName { get { return String.IsNullOrWhiteSpace(Alias) ? Name : Alias.Trim(); } }
+    }
+
+    [DataContract]
+    public sealed class TeamProfile
+    {
+        [DataMember] public string Id { get; set; }
+        [DataMember] public string Name { get; set; }
+        [DataMember] public List<string> Order { get; set; }
+        [DataMember] public List<string> ExcludedIds { get; set; }
+        [DataMember] public string MainId { get; set; }
+        [DataMember] public bool IncludeAllAccounts { get; set; }
+        public override string ToString() { return Name; }
+        public TeamProfile Copy()
+        {
+            return new TeamProfile { Id = Id, Name = Name, MainId = MainId, IncludeAllAccounts = IncludeAllAccounts,
+                Order = new List<string>(Order), ExcludedIds = new List<string>(ExcludedIds) };
+        }
+        public TeamProfile Duplicate()
+        {
+            var copy = Copy(); copy.Id = Guid.NewGuid().ToString("N"); copy.Name = Name + " (copie)"; return copy;
+        }
+    }
+
+    [DataContract]
+    public sealed class WindowAssociation
+    {
+        [DataMember] public string AccountId { get; set; }
+        [DataMember] public string Title { get; set; }
+        [DataMember] public bool AutoReconnect { get; set; }
     }
 
     [DataContract]
@@ -37,6 +70,14 @@ namespace DofusWindowManager.Core
         [DataMember] public bool StartMinimized { get; set; }
         [DataMember] public bool StartWithWindows { get; set; }
         [DataMember] public bool MinimizeToTray { get; set; }
+        [DataMember] public List<TeamProfile> Profiles { get; set; }
+        [DataMember] public string ActiveProfileId { get; set; }
+        [DataMember] public List<WindowAssociation> Associations { get; set; }
+        [DataMember] public bool Compact { get; set; }
+        [DataMember] public bool AlwaysOnTop { get; set; }
+        [DataMember] public string Accent { get; set; }
+        [DataMember] public bool NotifyAvailability { get; set; }
+        public TeamProfile ActiveProfile { get { return Profiles.Single(p => p.Id == ActiveProfileId); } }
 
         public static Configuration Create(uint squaredKey)
         {
@@ -51,16 +92,58 @@ namespace DofusWindowManager.Core
             c.Shortcuts.Add(new Shortcut { Action = "show", Key = 120 });
             for (int i = 1; i <= 4; i++)
                 c.Shortcuts.Add(new Shortcut { Action = "slot:" + i, Modifiers = 3, Key = (uint)(48 + i) });
+            c.Upgrade();
             return c;
+        }
+
+        public void Upgrade()
+        {
+            if (SchemaVersion == 1)
+            {
+                if (Accounts == null || Shortcuts == null) throw new SerializationException("Configuration incomplète.");
+                var initial = new TeamProfile { Id = Guid.NewGuid().ToString("N"), Name = "Tous les personnages",
+                    Order = Accounts.Select(a => a.Id).ToList(), ExcludedIds = new List<string>(), MainId = MainId, IncludeAllAccounts = true };
+                Profiles = new List<TeamProfile> { initial }; ActiveProfileId = initial.Id;
+                Associations = new List<WindowAssociation>(); Accent = "#B5EE7C"; NotifyAvailability = true; SchemaVersion = 2;
+            }
+        }
+        public void IncludeDetectedAccounts()
+        {
+            foreach (var p in Profiles.Where(p => p.IncludeAllAccounts))
+                foreach (var a in Accounts) if (!p.Order.Contains(a.Id)) p.Order.Add(a.Id);
+        }
+        public static bool ValidColor(string color)
+        {
+            return !String.IsNullOrEmpty(color) && Regex.IsMatch(color, "^#[0-9a-fA-F]{6}$");
+        }
+        public void ResetShortcuts(uint squared)
+        {
+            Shortcuts = Create(squared).Shortcuts.Select(s => s.Copy()).ToList();
         }
 
         public void Validate()
         {
-            if (SchemaVersion != 1 || Accounts == null || Shortcuts == null)
+            Upgrade();
+            if (SchemaVersion != 2 || Accounts == null || Shortcuts == null || Profiles == null || Profiles.Count == 0 ||
+                Associations == null || !ValidColor(Accent))
                 throw new SerializationException("Format de configuration inconnu.");
             if (Accounts.Any(a => a == null || String.IsNullOrWhiteSpace(a.Id) || String.IsNullOrWhiteSpace(a.Name)) ||
                 Accounts.Select(a => a.Id).Distinct(StringComparer.OrdinalIgnoreCase).Count() != Accounts.Count)
                 throw new SerializationException("Liste de personnages invalide.");
+            if (Accounts.Any(a => !String.IsNullOrEmpty(a.Color) && !ValidColor(a.Color)))
+                throw new SerializationException("Couleur de personnage invalide.");
+            if (Profiles.Any(p => p == null || String.IsNullOrWhiteSpace(p.Id) || String.IsNullOrWhiteSpace(p.Name) || p.Order == null || p.ExcludedIds == null) ||
+                Profiles.Select(p => p.Id).Distinct().Count() != Profiles.Count || !Profiles.Any(p => p.Id == ActiveProfileId))
+                throw new SerializationException("Profils invalides.");
+            IncludeDetectedAccounts();
+            foreach (var p in Profiles)
+                if (p.Order.Distinct().Count() != p.Order.Count || p.Order.Any(id => !Accounts.Any(a => a.Id == id)) ||
+                    p.ExcludedIds.Distinct().Count() != p.ExcludedIds.Count || p.ExcludedIds.Any(id => !p.Order.Contains(id)) ||
+                    (p.MainId != null && !p.Order.Contains(p.MainId)))
+                    throw new SerializationException("Composition de profil invalide.");
+            if (Associations.Any(a => a == null || String.IsNullOrWhiteSpace(a.Title) || !Accounts.Any(x => x.Id == a.AccountId)))
+                throw new SerializationException("Association de fenêtre invalide.");
+            MainId = ActiveProfile.MainId;
             foreach (var s in Shortcuts)
             {
                 int slot;
@@ -100,6 +183,19 @@ namespace DofusWindowManager.Core
         {
             return Regex.Replace(name.Trim(), @"\s+", " ").ToLowerInvariant();
         }
+        public static string ClassName(string title)
+        {
+            if (title == null) return null;
+            var match = Regex.Match(title.Trim(), @"^.+?\s+[-–—|]\s+(?<class>.+?)\s+[-–—|]\s+\d+(?:\.\d+){1,4}\s+[-–—|]\s+\S.*$");
+            return match.Success ? match.Groups["class"].Value.Trim() : null;
+        }
+        public static string ClassBadge(string name)
+        {
+            if (String.IsNullOrWhiteSpace(name)) return "·";
+            if (name.Equals("Enutrof", StringComparison.OrdinalIgnoreCase)) return "ET";
+            if (name.Equals("Sacrieur", StringComparison.OrdinalIgnoreCase)) return "SC";
+            return name.Substring(0, Math.Min(2, name.Length)).ToUpperInvariant();
+        }
     }
 
     public sealed class WindowInfo
@@ -116,6 +212,7 @@ namespace DofusWindowManager.Core
         private string current;
         private long lastSwitch = -1000;
         public void Synchronize(string id) { current = id; }
+        public void Reset() { current = null; lastSwitch = -1000; }
         public string Move(IList<string> all, ISet<string> online, int direction, long now)
         {
             if (now - lastSwitch < 120 || all.Count == 0 || online.Count == 0) return null;

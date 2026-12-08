@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Linq;
+using System.Collections.Generic;
 using System.Runtime.Serialization;
 using System.Xml;
 using DofusWindowManager.Core;
@@ -12,6 +14,7 @@ namespace DofusWindowManager.Services
         public readonly string DirectoryPath;
         public string FilePath { get { return Path.Combine(DirectoryPath, "settings.xml"); } }
         public string Warning { get; private set; }
+        public string BackupsPath { get { return Path.Combine(DirectoryPath, "backups"); } }
         public SettingsStore(string directory) { DirectoryPath = directory; }
         public Configuration Load(uint squared)
         {
@@ -44,8 +47,33 @@ namespace DofusWindowManager.Services
                 new DataContractSerializer(typeof(Configuration)).WriteObject(stream, config);
                 stream.Flush(true);
             }
+            if (File.Exists(FilePath) && File.ReadAllBytes(FilePath).SequenceEqual(File.ReadAllBytes(temp)))
+            { File.Delete(temp); return; }
+            if (File.Exists(FilePath))
+            {
+                Directory.CreateDirectory(BackupsPath);
+                File.Copy(FilePath, Path.Combine(BackupsPath, DateTime.Now.ToString("yyyyMMdd-HHmmssfff") + "-" + Guid.NewGuid().ToString("N") + ".xml"));
+            }
             if (File.Exists(FilePath)) File.Replace(temp, FilePath, FilePath + ".bak");
             else File.Move(temp, FilePath);
+            if (Directory.Exists(BackupsPath))
+                foreach (var old in new DirectoryInfo(BackupsPath).GetFiles("*.xml").OrderByDescending(f => f.Name).Skip(10)) old.Delete();
+        }
+        public List<FileInfo> Backups()
+        {
+            return Directory.Exists(BackupsPath) ? new DirectoryInfo(BackupsPath).GetFiles("*.xml").OrderByDescending(f => f.Name).ToList() : new List<FileInfo>();
+        }
+        public Configuration Restore(string path)
+        {
+            string full = Path.GetFullPath(path);
+            if (!String.Equals(Path.GetDirectoryName(full), Path.GetFullPath(BackupsPath).TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase))
+                throw new IOException("Choisis une sauvegarde de cette application.");
+            Configuration restored;
+            using (var reader = XmlReader.Create(full, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 4 * 1024 * 1024 }))
+                restored = (Configuration)new DataContractSerializer(typeof(Configuration)).ReadObject(reader);
+            restored.Validate();
+            Save(restored);
+            return restored;
         }
         public void Log(Exception ex)
         {

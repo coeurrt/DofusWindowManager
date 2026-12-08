@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0 — 30 novembre 2026
+
+- Profils de teams avec ordre, membres, principal et exclusions indépendants ; création et duplication.
+- Migration des réglages 0.1.x sans perte des raccourcis personnalisés.
+- Réinitialisation des raccourcis seuls, et nombre libre de combinaisons par action.
+- Historique des dix dernières configurations modifiées, restauration validée et sauvegarde de l’état remplacé.
+- Interface compacte, option toujours au premier plan et accent personnalisable avec contraste automatique.
+- Surnoms, couleurs par personnage, badges de classe et recherche par nom/surnom/classe.
+- Actualisation manuelle et association des fenêtres inconnues ou homonymes, sans persistance de HWND ni choix arbitraire.
+- Notifications regroupées de connexion/déconnexion et diagnostic guidé avec réception clavier/souris et résultat d’activation.
+- Nouveau logo sobre, PNG transparent et ICO multi-résolution intégrés à l’exécutable et à la barre système.
+- Conservation de la correction souris validée en v0.1.1 et des raccourcis regroupés de la v0.1.2.
+
 ## 0.1.2 — 30 novembre 2026
 
 - Regroupement des raccourcis dans les paramètres : une ligne par action et les différentes combinaisons côte à côte.

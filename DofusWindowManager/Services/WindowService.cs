@@ -69,7 +69,7 @@ namespace DofusWindowManager.Services
             if (info == null || !Win32.IsWindow(info.Handle)) return false;
             uint pid; Win32.GetWindowThreadProcessId(info.Handle, out pid);
             // A recycled HWND or a character changed since the scan must never target a different window.
-            if (pid != info.ProcessId || Win32.Class(info.Handle) != info.WindowClass ||
+            if (pid != info.ProcessId || Win32.Class(info.Handle) != info.WindowClass || Win32.Title(info.Handle) != info.Title ||
                 !String.Equals(TitleParser.Character(Win32.Title(info.Handle)), info.Name, StringComparison.Ordinal)) return false;
             if (Win32.IsIconic(info.Handle)) Win32.ShowWindowAsync(info.Handle, 9);
             return activator.Activate(info.Handle, fromMouse);

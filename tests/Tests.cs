@@ -14,7 +14,7 @@ using DofusWindowManager.Core;
 using DofusWindowManager.Services;
 using DofusWindowManager.UI;
 
-internal static class Tests
+internal static partial class Tests
 {
     private static int passed;
     private static void Check(bool result, string name)
@@ -42,7 +42,7 @@ internal static class Tests
             var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
             using (var stream = typeof(MainWindow).Assembly.GetManifestResourceStream("Theme.xaml"))
                 app.Resources = (ResourceDictionary)XamlReader.Load(stream);
-            Check(TitleParser.Character("Acheron-Gamer - Huppermage - 3.7.14.18 - Release") == "Acheron-Gamer", "real Unity title, hyphenated name");
+            Check(TitleParser.Character("Exemple-Hupper - Huppermage - 3.7.14.18 - Release") == "Exemple-Hupper", "real Unity title, hyphenated name");
             Check(TitleParser.Character("Perso - Dofus 3.7") == "Perso", "legacy Dofus title");
             Check(TitleParser.Character("Perso - Dofus Unity") == "Perso", "Unity suffix title");
             Check(TitleParser.Character("Dofus") == null, "login title stays unidentified");
@@ -100,7 +100,7 @@ internal static class Tests
             cfg.Shortcuts.RemoveAt(cfg.Shortcuts.Count - 1);
             cfg.Shortcuts.Add(new Shortcut { Action = "main" });
             Check(Configuration.FindConflict(cfg.Shortcuts) == null, "unset shortcuts do not conflict");
-            cfg.Accounts.Add(new Account { Id = "a", Name = "A" }); cfg.MainId = "a";
+            cfg.Accounts.Add(new Account { Id = "a", Name = "A" }); cfg.ActiveProfile.MainId = "a";
             var store = new SettingsStore(Path.Combine(root, "persistence"));
             store.Save(cfg); cfg.StartMinimized = true; store.Save(cfg);
             var loaded = store.Load(0xDE);
@@ -122,7 +122,7 @@ internal static class Tests
                 apply.Invoke(manager, new object[] { windows });
                 Check(manager.Rows.Count == 9 && manager.WindowCount == 9, "more than four accounts");
                 manager.Move("perso9", 0);
-                Check(manager.Config.Accounts[0].Id == "perso9", "reorder");
+                Check(manager.Config.ActiveProfile.Order[0] == "perso9", "reorder");
                 manager.SetMain("perso9");
                 manager.Config.Shortcuts.Add(new Shortcut { Action = "account:perso9", Key = 113, Modifiers = 2 });
                 apply.Invoke(manager, new object[] { windows.Take(8).ToList() });
@@ -137,12 +137,12 @@ internal static class Tests
                 Check(manager.Config.MainId == null && !manager.Config.Shortcuts.Any(s => s.Action == "account:perso9"), "forget removes old bindings and main");
                 windows.Add(new WindowInfo { Handle = new IntPtr(998), Name = "Autre", Title = "Autre - Feca - 3.7.1 - Release" });
                 apply.Invoke(manager, new object[] { windows });
-                Check(manager.Rows.Single(r => r.Name == "Autre").Status.Contains("identique"), "ambiguous title blocks unsafe activation");
+                Check(manager.Rows.Single(r => r.Persistent && r.Name == "Autre").Status.Contains("identique"), "ambiguous title blocks unsafe activation");
                 windows.Add(new WindowInfo { Handle = new IntPtr(997), Title = "Dofus" });
                 apply.Invoke(manager, new object[] { windows });
-                Check(manager.PendingCount == 1 && manager.Rows.Any(r => !r.Persistent), "unidentified window visible");
+                Check(manager.PendingCount == 3 && manager.Rows.Any(r => !r.Persistent && r.WindowHandle == 997), "unidentified and ambiguous windows visible");
                 manager.SaveNow();
-                Check(manager.Store.Load(0xDE).Accounts[0].Id == "perso1", "reordered list persists");
+                Check(manager.Store.Load(0xDE).ActiveProfile.Order[0] == "perso1", "reordered list persists");
             }
 
             var ui = new MainWindow(Path.Combine(root, "ui"));
@@ -159,7 +159,7 @@ internal static class Tests
                 panel.Children.OfType<Grid>().Count(row => (string)row.Tag == "next") == 1 &&
                 panel.Children.OfType<Grid>().Count(row => (string)row.Tag == "main") == 1, "one settings row per action");
             var nextRow = panel.Children.OfType<Grid>().Single(row => (string)row.Tag == "next");
-            var nextButtons = nextRow.Children.OfType<WrapPanel>().Single().Children.OfType<Button>().ToList();
+            var nextButtons = nextRow.Children.OfType<WrapPanel>().Single().Children.OfType<Button>().Where(b => b.Tag is int).ToList();
             Check(nextButtons.Count == 2 && nextButtons.Select(b => settings.Bindings[(int)b.Tag]).Any(s => s.Mouse == 2) &&
                 nextButtons.Select(b => settings.Bindings[(int)b.Tag]).Any(s => s.Key == 27), "grouped action retains keyboard and mouse alternatives");
             int firstIndex = (int)nextButtons[0].Tag, secondIndex = (int)nextButtons[1].Tag;
@@ -168,11 +168,12 @@ internal static class Tests
             typeof(SettingsWindow).GetMethod("RenderBindings", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(settings, null);
             nextRow = panel.Children.OfType<Grid>().Single(row => (string)row.Tag == "next");
             Check(firstIndex != secondIndex && settings.Bindings[secondIndex].Signature == otherSignature &&
-                nextRow.Children.OfType<WrapPanel>().Single().Children.Count == 2 &&
+                nextRow.Children.OfType<WrapPanel>().Single().Children.OfType<Button>().Count(b => b.Tag is int) == 2 &&
                 !ui.Controller.Config.Shortcuts[firstIndex].IsEmpty, "clearing one grouped combination preserves the other and original configuration");
             var shortcut = new ShortcutDialog(null, "next");
             Check(((SolidColorBrush)shortcut.Background).Color == Color.FromRgb(16, 21, 30), "shortcut dialog dark background");
             ui.Controller.Dispose();
+            FeatureTests(root);
             using (var scanner = new WindowService(Dispatcher.CurrentDispatcher))
             {
                 int count = -1;

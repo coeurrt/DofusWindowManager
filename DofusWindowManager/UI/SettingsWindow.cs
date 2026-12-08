@@ -15,7 +15,12 @@ namespace DofusWindowManager.UI
         public bool StartMinimized { get { return minimized.IsChecked == true; } }
         public bool StartWithWindows { get { return startup.IsChecked == true; } }
         public bool MinimizeToTray { get { return tray.IsChecked == true; } }
-        private readonly CheckBox minimized, startup, tray;
+        public bool AlwaysOnTop { get { return top.IsChecked == true; } }
+        public bool Compact { get { return compact.IsChecked == true; } }
+        public bool NotifyAvailability { get { return notifications.IsChecked == true; } }
+        public string Accent { get { return accent.Text.Trim().ToUpperInvariant(); } }
+        private readonly CheckBox minimized, startup, tray, top, compact, notifications;
+        private readonly TextBox accent;
         private readonly StackPanel bindingPanel;
         private readonly Configuration config;
         public SettingsWindow(Window owner, Configuration config)
@@ -33,6 +38,7 @@ namespace DofusWindowManager.UI
             {
                 string conflict = Configuration.FindConflict(Bindings);
                 if (conflict != null) { MessageBox.Show(this, conflict, "Conflit de raccourcis"); return; }
+                if (!Configuration.ValidColor(Accent)) { MessageBox.Show(this, "Utilise une couleur au format #RRGGBB.", "Couleur invalide"); return; }
                 DialogResult = true;
             };
             footer.Children.Add(cancel); footer.Children.Add(save); DockPanel.SetDock(footer, Dock.Bottom); root.Children.Add(footer);
@@ -42,6 +48,20 @@ namespace DofusWindowManager.UI
             minimized = new CheckBox { Content = "Démarrer dans la barre système", IsChecked = config.StartMinimized };
             tray = new CheckBox { Content = "Réduire dans la barre système", IsChecked = config.MinimizeToTray };
             body.Children.Add(startup); body.Children.Add(minimized); body.Children.Add(tray);
+            top = new CheckBox { Content = "Toujours au premier plan", IsChecked = config.AlwaysOnTop };
+            compact = new CheckBox { Content = "Interface compacte", IsChecked = config.Compact };
+            notifications = new CheckBox { Content = "Notifier les connexions et déconnexions", IsChecked = config.NotifyAvailability };
+            body.Children.Add(top); body.Children.Add(compact); body.Children.Add(notifications);
+            body.Children.Add(new TextBlock { Text = "Couleur d’accent", Margin = new Thickness(4, 12, 0, 5) });
+            accent = new TextBox { Text = config.Accent, MaxLength = 7, Width = 110, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(4) };
+            var palette = new WrapPanel();
+            foreach (string color in new[] { "#B5EE7C", "#79C6FF", "#C5A0FF", "#FFB475", "#FF8FA9", "#72DDC4" })
+            {
+                string hex = color;
+                var swatch = new Button { Background = (Brush)new BrushConverter().ConvertFromString(hex), Width = 32, Height = 27, ToolTip = hex };
+                swatch.Click += delegate { accent.Text = hex; }; palette.Children.Add(swatch);
+            }
+            body.Children.Add(palette); body.Children.Add(accent);
             body.Children.Add(new TextBlock { Text = "Raccourcis globaux", FontSize = 20, Margin = new Thickness(0, 24, 0, 6) });
             body.Children.Add(new TextBlock { Text = "Une ligne par action. Chaque combinaison se modifie ou s’efface séparément en cliquant dessus. Les raccourcis sont suspendus pendant cette fenêtre.", TextWrapping = TextWrapping.Wrap, Foreground = (Brush)Application.Current.FindResource("Muted"), Margin = new Thickness(0, 0, 0, 14) });
             bindingPanel = new StackPanel(); body.Children.Add(bindingPanel); RenderBindings();
@@ -52,6 +72,14 @@ namespace DofusWindowManager.UI
                 Bindings.Add(new Shortcut { Action = "slot:" + (max + 1) }); RenderBindings();
             };
             body.Children.Add(add);
+            var reset = new Button { Content = "Rétablir les raccourcis par défaut", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(3, 12, 3, 3) };
+            reset.Click += delegate
+            {
+                int vk = Native.Win32.VkKeyScan('²');
+                Bindings = Configuration.Create(vk == -1 ? 0xC0u : (uint)(vk & 0xFF)).Shortcuts.Select(s => s.Copy()).ToList();
+                RenderBindings();
+            };
+            body.Children.Add(reset);
             body.Children.Add(new TextBlock { Text = "Suivant / précédent : délai partagé de 120 ms, comme le script.\nLe curseur suit le dernier changement par raccourci ; un clic dans Dofus ne le déplace pas. Les personnages déconnectés sont ignorés.", TextWrapping = TextWrapping.Wrap, Foreground = (Brush)Application.Current.FindResource("Muted"), Margin = new Thickness(0, 20, 0, 0) });
             root.Children.Add(new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled });
             Content = root;
@@ -82,8 +110,24 @@ namespace DofusWindowManager.UI
                     };
                     combinations.Children.Add(button);
                 }
+                string action = group.Key;
+                var extra = new Button { Content = "+", ToolTip = "Ajouter une combinaison à cette action", Padding = new Thickness(10, 8, 10, 8) };
+                extra.Click += delegate
+                {
+                    var dialog = new ShortcutDialog(this, action);
+                    if (dialog.ShowDialog() == true && !dialog.Result.IsEmpty) { Bindings.Add(dialog.Result); RenderBindings(); }
+                };
+                combinations.Children.Add(extra);
                 grid.Children.Add(combinations); bindingPanel.Children.Add(grid);
             }
+        }
+        public void FocusAction(string action)
+        {
+            Loaded += delegate
+            {
+                var row = bindingPanel.Children.OfType<FrameworkElement>().FirstOrDefault(c => (string)c.Tag == action);
+                if (row != null) row.BringIntoView();
+            };
         }
     }
 }
