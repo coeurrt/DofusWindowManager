@@ -50,7 +50,11 @@ internal static partial class Tests
         migrated.Shortcuts.RemoveAt(migrated.Shortcuts.Count - 1);
         Check(TitleParser.ClassName("Perso - Huppermage - 3.7.14.18 - Release") == "Huppermage" &&
             ClassIcons.Get("Huppermage") != null && ClassIcons.Get(null) == null, "class icons derive from title with unknown fallback");
-        Check(ClassIcons.Supported.Length == 19 && ClassIcons.Supported.All(s => ClassIcons.Get(s) != null && ClassIcons.Get(s).IsFrozen), "all nineteen approved icons embedded and frozen");
+        Check(ClassIcons.Supported.Length == 20 && ClassIcons.Supported.All(s => ClassIcons.Get(s) != null && ClassIcons.Get(s).IsFrozen), "all twenty class icons embedded and frozen");
+        Check(TitleParser.ClassName("Dragon-Gamer - Bellaphone - 3.8.0.0 - Release") == "Bellaphone" &&
+            new AccountRow { ClassName = "Bellaphone" }.HasClassIcon &&
+            Object.ReferenceEquals(ClassIcons.Get("Bellaphone"), ClassIcons.Get(" BELLAPHONE ")),
+            "Bellaphone Unity title resolves to its cached icon");
         Check(Object.ReferenceEquals(ClassIcons.Get("Féca"), ClassIcons.Get(" FECA ")) &&
             Object.ReferenceEquals(ClassIcons.Get("Crâ"), ClassIcons.Get("cra")) &&
             Object.ReferenceEquals(ClassIcons.Get("XÉLOR"), ClassIcons.Get("xelor")) &&
@@ -62,7 +66,7 @@ internal static partial class Tests
         var entries = System.Text.RegularExpressions.Regex.Matches(manifest,
             @"""slug""\s*:\s*""(?<slug>[a-z]+)"".*?""sha256""\s*:\s*""(?<hash>[a-f0-9]{64})""",
             System.Text.RegularExpressions.RegexOptions.Singleline);
-        bool sameAssets = entries.Count == 19;
+        bool sameAssets = entries.Count == 20;
         foreach (System.Text.RegularExpressions.Match entry in entries)
         {
             using (var image = typeof(ClassIcons).Assembly.GetManifestResourceStream("ClassIcons." + entry.Groups["slug"].Value + ".png"))
@@ -172,7 +176,7 @@ internal static partial class Tests
         var ui = new MainWindow(Path.Combine(root, "preview"));
         var windows = TeamWindows();
         windows[1].Title = "Perso2 - Huppermage - 3.7.1 - Release";
-        windows[2].Title = "Perso3 - Forgelance - 3.7.1 - Release";
+        windows[2].Title = "Perso3 - Bellaphone - 3.8.0.0 - Release";
         ApplySnapshot(ui.Controller, windows);
         ui.Controller.EditAccount("perso1", "Tank", "#79C6FF", false); ui.Controller.SetMain("perso1");
         var grid = (Grid)ui.Content;

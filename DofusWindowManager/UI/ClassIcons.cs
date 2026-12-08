@@ -14,7 +14,7 @@ namespace DofusWindowManager.UI
         private static readonly HashSet<string> supported = new HashSet<string>(new[] {
             "feca", "osamodas", "enutrof", "sram", "xelor", "ecaflip", "eniripsa", "iop", "cra",
             "sadida", "sacrieur", "pandawa", "roublard", "zobal", "steamer", "eliotrope",
-            "huppermage", "ouginak", "forgelance"
+            "huppermage", "ouginak", "forgelance", "bellaphone"
         }, StringComparer.Ordinal);
         private static readonly Dictionary<string, ImageSource> cache = new Dictionary<string, ImageSource>();
         private static readonly object sync = new object();

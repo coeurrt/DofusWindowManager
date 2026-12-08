@@ -12,3 +12,4 @@ La planche de présentation a été préparée sur fond transparent par l’outi
 
 Les icônes de l’encyclopédie présentes en v0.2.1 ont été remplacées. La logique de profils et de gestion des fenêtres est conservée.
 
+

@@ -1,5 +1,10 @@
 # Validation de la livraison
 
+## Mise à jour 0.4.1 — Bellaphone
+
+Compilation réussie avec les avertissements traités comme erreurs. 169 tests réussis, 5 contrôles natifs de raccourcis ignorés (erreur Windows 5 dans l'environnement isolé). Le titre Unity Bellaphone, le cache et le chargement des 20 icônes embarquées, leurs empreintes et leurs coins transparents sont vérifiés. Les vues normale et compacte ont été rendues avec une Bellaphone fictive et inspectées. La détection d'un personnage Bellaphone réel reste à vérifier dans Dofus 3.8.
+
+
 ## Mise à jour 0.4.0
 
 Compilation Release réussie, avertissements traités comme erreurs. **168 tests réussis et 5 vérifications natives ignorées** : RegisterHotKey renvoie toujours l'erreur Windows 5 dans l'environnement isolé. Le détail figure dans test-results.txt.
@@ -123,3 +128,4 @@ L’environnement d’exécution isole les processus de test des fenêtres de je
 - Consommation CPU/RAM au repos pendant plusieurs minutes. Aucune mesure chiffrée de performance réelle n’est revendiquée.
 
 Une restriction d’accès Windows est signalée ; aucun contournement par injection ou simulation de touche n’est implémenté.
+

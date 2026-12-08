@@ -1,4 +1,4 @@
-# Dofus Window Manager — v0.4.0
+# Dofus Window Manager — v0.4.1
 
 Application Windows personnelle C# / WPF pour gérer les fenêtres Dofus Unity. Aucun AutoHotkey, aucune dépendance NuGet, aucune lecture de mémoire de jeu et aucune action en jeu.
 
@@ -8,7 +8,7 @@ Application Windows personnelle C# / WPF pour gérer les fenêtres Dofus Unity. 
 2. Extraire l’archive dans un dossier permanent.
 3. Lancer **app/DofusWindowManager.exe** normalement, sans administrateur. Garder son fichier .exe.config à côté.
 4. Les réglages des versions précédentes sont repris automatiquement. Depuis la v0.1.x, ordre, principal et raccourcis deviennent le profil **Tous les personnages**. Depuis la v0.2.x, les profils et raccourcis personnalisés sont conservés.
-5. Garder un exemplaire de l'ancienne archive si vous souhaitez revenir à une ancienne version. La v0.4.0 conserve le format de configuration 3 de la v0.3.0. Les versions 0.2.x et antérieures demandent une sauvegarde compatible avec leur ancien format. Une configuration créée dans un format futur plus récent est refusée sans être remplacée.
+5. Garder un exemplaire de l'ancienne archive si vous souhaitez revenir à une ancienne version. La v0.4.1 conserve le format de configuration 3 de la v0.3.0. Les versions 0.2.x et antérieures demandent une sauvegarde compatible avec leur ancien format. Une configuration créée dans un format futur plus récent est refusée sans être remplacée.
 
 Le runtime cible est .NET Framework 4.8, compatible avec 4.8.1. Il est inclus dans Windows 11 : aucun SDK ni runtime supplémentaire n’est requis sur une installation Windows 11 standard. [Documentation Microsoft](https://learn.microsoft.com/fr-fr/dotnet/framework/install/on-windows-and-server).
 
@@ -41,7 +41,7 @@ Sélectionner un personnage puis **Personnaliser** pour changer son surnom d’a
 
 Le menu **···** permet aussi d’exclure ou de réintégrer un personnage, de le déplacer et d’oublier une entrée déconnectée. Une exclusion reste enregistrée jusqu’à réintégration ; le principal et les raccourcis directs peuvent toujours activer ce personnage.
 
-Les classes utilisent désormais les 19 icônes personnalisées validées dans le style flat coloré : fonds hexagonaux et pictogrammes simples. Elles remplacent les symboles officiels de la v0.2.1. Les images transparentes sont affichées à 28 px dans les vues normale et compacte, avec le cadre de couleur du personnage. Le nom complet apparaît au survol. La dernière classe connue reste mémorisée hors ligne. Un point d’interrogation remplace l’icône quand la classe n’est pas reconnue.
+Les classes utilisent désormais 20 icônes personnalisées, dont la Bellaphone ajoutée en 0.4.1 dans le style flat coloré : fonds hexagonaux et pictogrammes simples. Elles remplacent les symboles officiels de la v0.2.1. Les images transparentes sont affichées à 28 px dans les vues normale et compacte, avec le cadre de couleur du personnage. Le nom complet apparaît au survol. La dernière classe connue reste mémorisée hors ligne. Un point d’interrogation remplace l’icône quand la classe n’est pas reconnue.
 
 Les PNG sont embarqués dans l’exécutable et chargés en mémoire une seule fois par classe : aucun téléchargement au lancement ni dépendance à un dossier d’images externe. La reconnaissance accepte notamment Féca/Feca, Crâ/Cra, Xélor/Xelor et Écaflip/Ecaflip. Origine et empreintes des images : Assets/ClassIcons/sources.json dans le projet. Il s’agit de créations personnalisées pour le logiciel, pas des icônes officielles du jeu.
 
@@ -152,8 +152,8 @@ Dans le dossier source, avec PowerShell :
 
 Les scripts utilisent le compilateur C# et les assemblages WPF Windows, sans téléchargement. Pour un dossier de sortie différent :
 
-    .\build.ps1 -OutputDirectory .\artifacts\release-0.4.0
-    .\test.ps1 -AppDirectory .\artifacts\release-0.4.0
+    .\build.ps1 -OutputDirectory .\artifacts\release-0.4.1
+    .\test.ps1 -AppDirectory .\artifacts\release-0.4.1
 
 Alternative : DofusWindowManager.sln dans Visual Studio, développement de bureau .NET et outils de ciblage .NET Framework 4.8. Le XAML et le logo sont des ressources embarquées. tools/MakeIcon.ps1 convertit le logo fourni en ICO multi-résolution ; aucune génération d’image ni accès réseau n’est nécessaire pour compiler.
 
@@ -175,4 +175,5 @@ Les tests utilisent des profils distincts et une petite fenêtre native de test 
 Consulter docs/FEATURES-0.2.0.md pour les 19 améliorations choisies, et docs/VALIDATION.md pour les tests manuels restants. Les aperçus dans docs sont des rendus WPF avec des personnages fictifs, pas des captures des comptes de l’utilisateur.
 
 L’application gère uniquement les fenêtres Windows. Elle ne lit pas la mémoire du jeu, n’injecte aucun code, n’envoie aucun paquet réseau et ne transmet aucune action de jeu à un ou plusieurs comptes. Cette portée ne constitue pas une certification par Ankama.
+
 

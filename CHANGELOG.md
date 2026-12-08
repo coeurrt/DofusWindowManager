@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1 - 8 décembre 2026
+
+- Ajout de la Bellaphone aux classes reconnues, avec une icône de dragon sur fond hexagonal.
+- Icône embarquée et disponible hors connexion dans les vues normale et compacte.
+- Configuration et raccourcis conservés.
+
 ## 0.4.0 — 30 novembre 2026
 
 - Paramètres organisés en onglets Général, Raccourcis et Apparence ; option Dofus uniquement visible en tête de Général.
@@ -85,3 +91,4 @@
 - Barre système, démarrage minimisé et option de lancement avec Windows.
 - Thème sombre explicite pour toutes les fenêtres ; correction du contraste texte/fond et des boutons verts.
 - Tests de logique, de persistance, de thème et de détection native avec fenêtres de test.
+
